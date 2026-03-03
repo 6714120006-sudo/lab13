@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 04: Component Testing | Fullstack Test Workshop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle Sidebar">☰</button>
+    <div class="header-title">🧪 <span>Fullstack Test Workshop</span></div>
+  </div>
+  <div class="header-right">
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 <span class="label">Dark</span></button>
+  </div>
+</header>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section"><div class="sidebar-section-title">🧪 Fullstack Test Workshop</div></div>
+  <a href="index.html" class="sidebar-link"><span class="icon">🏠</span> หน้าหลัก</a>
+  <a href="lab-01-docker.html" class="sidebar-link"><span class="num">01</span> Docker Build & Run</a>
+  <a href="lab-02-explore.html" class="sidebar-link"><span class="num">02</span> Explore the App</a>
+  <a href="lab-03-unit.html" class="sidebar-link"><span class="num">03</span> Unit Testing</a>
+  <a href="lab-04-component.html" class="sidebar-link active"><span class="num">04</span> Component Testing</a>
+  <a href="lab-05-integration.html" class="sidebar-link"><span class="num">05</span> Integration Testing</a>
+  <a href="lab-06-e2e.html" class="sidebar-link"><span class="num">06</span> E2E Testing</a>
+  <a href="lab-07-strategies.html" class="sidebar-link"><span class="num">07</span> Testing Strategies</a>
+  <a href="lab-08-performance.html" class="sidebar-link"><span class="num">08</span> Performance Testing</a>
+  <a href="lab-09-exercises.html" class="sidebar-link"><span class="num">09</span> แบบฝึกหัด</a>
+  <a href="lab-10-tdd.html" class="sidebar-link"><span class="num">10</span> TDD</a>
+</nav>
+
+<main class="main-content">
+  <h1>Lab 04: Component Testing</h1>
+
+  <h2>Component Testing คืออะไร?</h2>
+  <p>Component Testing คือการทดสอบ Vue components โดยจำลองการทำงาน เช่น ทดสอบว่า component render ถูกต้องไหม เมื่อ props เปลี่ยน หรือ user interaction เช่นคลิกปุ่ม ด้วย Vue Test Utils</p>
+
+  <div class="info-card">
+    <h4>Vue Test Utils</h4>
+    <p>Vue Test Utils คือห้องสมุดที่ช่วยให้เทสหา Vue components ได้ง่าย สามารถ mount component, จำลอง user interactions, และตรวจสอบว่า DOM render ถูกต้องหรือไม่</p>
+  </div>
+
+  <h2>Mount vs shallowMount</h2>
+  <ul>
+    <li><strong>mount():</strong> เมาท์ component พร้อมกับ child components</li>
+    <li><strong>shallowMount():</strong> เมาท์เฉพาะ component นั้น ไม่ render child components</li>
+  </ul>
+
+  <h2>Test App.vue Renders</h2>
+  <p>ทดสอบว่า App.vue component render ถูกต้อง</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/component/App.test.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { describe, it, expect } from 'vitest';
+import { mount } from '@vue/test-utils';
+import App from '../../src/App.vue';
+
+describe('App.vue', () => {
+  it('should render app title', () => {
+    const wrapper = mount(App);
+    expect(wrapper.text()).toContain('E-Commerce Shop');
+  });
+
+  it('should render 4 tabs: Products, Auth, Cart, Orders', () => {
+    const wrapper = mount(App);
+    const tabs = wrapper.findAll('button.tab-btn');
+    expect(tabs).toHaveLength(4);
+  });
+
+  it('should render Products tab by default', () => {
+    const wrapper = mount(App);
+    expect(wrapper.text()).toContain('Products');
+  });
+
+  it('should switch tabs on button click', async () => {
+    const wrapper = mount(App);
+    const authTabBtn = wrapper.findAll('button.tab-btn')[1]; // Auth tab
+
+    await authTabBtn.trigger('click');
+
+    // Verify Auth tab is now active
+    expect(wrapper.text()).toContain('Register');
+  });
+});</code></pre>
+  </div>
+
+  <h2>Test Tab Navigation</h2>
+  <p>ทดสอบการนำทางระหว่าง tabs</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/component/App.test.js (excerpt)</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">describe('Tab Navigation', () => {
+  it('should show Products tab content', async () => {
+    const wrapper = mount(App);
+    const productsTabBtn = wrapper.findAll('button.tab-btn')[0];
+
+    await productsTabBtn.trigger('click');
+
+    expect(wrapper.text()).toContain('Search Products');
+  });
+
+  it('should show Cart tab content', async () => {
+    const wrapper = mount(App);
+    const cartTabBtn = wrapper.findAll('button.tab-btn')[2]; // Cart tab
+
+    await cartTabBtn.trigger('click');
+
+    expect(wrapper.text()).toContain('Shopping Cart');
+    expect(wrapper.text()).toContain('Coupon Code');
+  });
+
+  it('should show Orders tab content', async () => {
+    const wrapper = mount(App);
+    const ordersTabBtn = wrapper.findAll('button.tab-btn')[3]; // Orders tab
+
+    await ordersTabBtn.trigger('click');
+
+    expect(wrapper.text()).toContain('Order History');
+  });
+});</code></pre>
+  </div>
+
+  <h2>Mock Composables</h2>
+  <p>ทดสอบ components โดยการ mock composables (เช่น useAuth, useCart)</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/component/App.test.js (excerpt)</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { vi } from 'vitest';
+
+describe('App.vue with mocked composables', () => {
+  beforeEach(() => {
+    // Mock useAuth composable
+    vi.mock('../../src/composables/useAuth', () => ({
+      useAuth: () => ({
+        isLoggedIn: false,
+        user: null,
+        login: vi.fn(),
+        register: vi.fn(),
+        logout: vi.fn()
+      })
+    }));
+
+    // Mock useCart composable
+    vi.mock('../../src/composables/useCart', () => ({
+      useCart: () => ({
+        items: [],
+        total: 0,
+        addItem: vi.fn(),
+        removeItem: vi.fn(),
+        checkout: vi.fn()
+      })
+    }));
+  });
+
+  it('should initialize with empty cart', () => {
+    const wrapper = mount(App);
+    expect(wrapper.text()).toContain('0 items');
+  });
+});</code></pre>
+  </div>
+
+  <h2>Test User Interactions</h2>
+  <p>ทดสอบการกระทำของผู้ใช้ เช่น คลิกปุ่ม พิมพ์ข้อความ</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/component/App.test.js (excerpt)</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">describe('User Interactions', () => {
+  it('should update search input value', async () => {
+    const wrapper = mount(App);
+    const searchInput = wrapper.find('input[placeholder="Search"]');
+
+    await searchInput.setValue('Laptop');
+
+    expect(searchInput.element.value).toBe('Laptop');
+  });
+
+  it('should disable button when cart is empty', () => {
+    const wrapper = mount(App);
+    const checkoutBtn = wrapper.find('button.checkout-btn');
+
+    expect(checkoutBtn.attributes('disabled')).toBeDefined();
+  });
+
+  it('should enable checkout button when cart has items', async () => {
+    const wrapper = mount(App);
+    // Simulate adding item to cart
+    await wrapper.vm.cart.items.push({ id: 1, name: 'Product', price: 100 });
+
+    const checkoutBtn = wrapper.find('button.checkout-btn');
+    expect(checkoutBtn.attributes('disabled')).toBeUndefined();
+  });
+});</code></pre>
+  </div>
+
+  <h2>Run Component Tests</h2>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># รัน Component tests ทั้งหมด
+docker-compose run test-component</code></pre>
+  </div>
+
+  <h2>🔎 รันเฉพาะไฟล์</h2>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># รันเฉพาะ App.test.js
+docker-compose run test-component npx vitest run tests/component/App.test.js</code></pre>
+  </div>
+
+  <h2>🎯 ลองทำ</h2>
+
+  <div class="info-card">
+    <h4>โจทย์ 1: mount() vs shallowMount()</h4>
+    <p><strong>คำถาม:</strong> ถ้าเปลี่ยนจาก <code>mount(App)</code> เป็น <code>shallowMount(App)</code> ผลจะต่างกันอย่างไร? child components จะ render ไหม?</p>
+    <p>ลองเปลี่ยนใน test แล้วรันดูว่า test ไหนพังบ้าง</p>
+  </div>
+
+  <div class="info-card">
+    <h4>โจทย์ 2: เขียน Test เพิ่ม</h4>
+    <p>เพิ่ม test case ใน <code>tests/component/App.test.js</code>:</p>
+    <pre style="margin:8px 0 0;"><code>it('should have search input with placeholder', () => {
+  const wrapper = mount(App);
+  // TODO: หา search input แล้วตรวจว่ามี placeholder
+  // Hint: wrapper.find('[data-testid="search-input"]')
+  // Hint: expect(...attributes('placeholder')).toBe('...')
+});</code></pre>
+  </div>
+
+  <div class="info-card">
+    <h4>โจทย์ 3: คิดวิเคราะห์</h4>
+    <p><strong>คำถาม:</strong> ทำไมเราต้อง mock composables (useAuth, useCart) ในบาง test? ถ้าไม่ mock จะเกิดอะไรขึ้น?</p>
+  </div>
+
+  <div class="success-card">
+    <h4>✅ Component Testing เสร็จแล้ว</h4>
+    <p>ทดสอบ Vue components ด้วย Vue Test Utils ขั้นต่อไป Lab 05 จะเรียน Integration Testing เพื่อทดสอบ API</p>
+  </div>
+
+  <div style="margin-top:32px; display:flex; gap:12px; justify-content:space-between;">
+    <a href="lab-03-unit.html" class="btn btn-secondary">← Lab 03: Unit Testing</a>
+    <a href="lab-05-integration.html" class="btn btn-primary">Lab 05: Integration Testing →</a>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

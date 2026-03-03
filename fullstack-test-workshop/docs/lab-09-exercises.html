@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 09 - แบบฝึกหัด | Fullstack Test Workshop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle Sidebar">☰</button>
+    <div class="header-title">🧪 <span>Fullstack Test Workshop</span></div>
+  </div>
+  <div class="header-right">
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 <span class="label">Dark</span></button>
+  </div>
+</header>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section"><div class="sidebar-section-title">🧪 Fullstack Test Workshop</div></div>
+  <a href="index.html" class="sidebar-link"><span class="icon">🏠</span> หน้าหลัก</a>
+  <a href="lab-01-docker.html" class="sidebar-link"><span class="num">01</span> Docker Build & Run</a>
+  <a href="lab-02-explore.html" class="sidebar-link"><span class="num">02</span> Explore the App</a>
+  <a href="lab-03-unit.html" class="sidebar-link"><span class="num">03</span> Unit Testing</a>
+  <a href="lab-04-component.html" class="sidebar-link"><span class="num">04</span> Component Testing</a>
+  <a href="lab-05-integration.html" class="sidebar-link"><span class="num">05</span> Integration Testing</a>
+  <a href="lab-06-e2e.html" class="sidebar-link"><span class="num">06</span> E2E Testing</a>
+  <a href="lab-07-strategies.html" class="sidebar-link"><span class="num">07</span> Testing Strategies</a>
+  <a href="lab-08-performance.html" class="sidebar-link"><span class="num">08</span> Performance Testing</a>
+  <a href="lab-09-exercises.html" class="sidebar-link active"><span class="num">09</span> แบบฝึกหัด</a>
+  <a href="lab-10-tdd.html" class="sidebar-link"><span class="num">10</span> TDD</a>
+</nav>
+
+<main class="main-content">
+
+  <h1>📝 Lab 09 - แบบฝึกหัด</h1>
+
+  <h2>คำอธิบาย</h2>
+  <p>
+    แบบฝึกหัดนี้มี test cases ตัวอย่าง และส่วนที่ว่างให้เติม (เขียน TODO)
+    ภารกิจคือ อ่าน test cases และเขียน test เพิ่มเติมตามที่ต้องการ
+  </p>
+
+  <div class="warning-card">
+    <strong>⚠️ หมายเหตุ:</strong> ถ้า test FAIL ตอนแรก = ปกติ เพราะยังไม่ได้เขียน test
+  </div>
+
+  <h2>📋 Exercise 1: Unit Test เพิ่มเติม</h2>
+  <p>ไฟล์: <code>tests/exercises/exercise-01.test.js</code></p>
+  <p>
+    ภารกิจ: เขียน unit tests เพิ่มเติมสำหรับ utility functions
+    มีตัวอย่าง test บางตัว และต้องเพิ่มเติมเคส edge cases
+  </p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/exercises/exercise-01.test.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { test, expect } from 'vitest';
+import { isValidEmail, calculateTotal, formatCurrency } from '../../src/utils.js';
+
+// Test 1: isValidEmail
+test('isValidEmail: valid email', () => {
+  expect(isValidEmail('user@example.com')).toBe(true);
+});
+
+test('isValidEmail: invalid email (no @)', () => {
+  expect(isValidEmail('user.example.com')).toBe(false);
+});
+
+// TODO: เขียน test เพิ่มเติมสำหรับ isValidEmail
+// - empty string
+// - email with spaces
+// - email ending with .
+
+// Test 2: calculateTotal
+test('calculateTotal: basic calculation', () => {
+  const items = [
+    { price: 100, quantity: 2 },
+    { price: 50, quantity: 1 }
+  ];
+  expect(calculateTotal(items)).toBe(250);
+});
+
+// TODO: เขียน test เพิ่มเติมสำหรับ calculateTotal
+// - empty array
+// - items with discount
+// - items with zero quantity
+
+// Test 3: formatCurrency
+test('formatCurrency: USD format', () => {
+  expect(formatCurrency(100, 'USD')).toBe('$100.00');
+});
+
+// TODO: เขียน test เพิ่มเติมสำหรับ formatCurrency
+// - decimal values
+// - different currencies (EUR, THB)
+// - zero and negative values</code></pre>
+  </div>
+
+  <h2>📋 Exercise 2: Integration Test เพิ่มเติม</h2>
+  <p>ไฟล์: <code>tests/exercises/exercise-02.test.js</code></p>
+  <p>
+    ภารกิจ: เขียน integration tests ระหว่าง API และ database
+    ทดสอบ endpoints ต่าง ๆ และการจัดการข้อมูล
+  </p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/exercises/exercise-02.test.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { test, expect, beforeEach } from 'vitest';
+
+const API_URL = 'http://localhost:3000/api';
+
+let testToken;
+
+beforeEach(async () => {
+  // Setup: Create a test user
+  const res = await fetch(`${API_URL}/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email: `user-${Date.now()}@test.com`,
+      password: 'Password123!'
+    })
+  });
+  const data = await res.json();
+  testToken = data.token;
+});
+
+// Test 1: Search API
+test('Search returns matching products', async () => {
+  const res = await fetch(`${API_URL}/search?q=laptop`);
+  const data = await res.json();
+
+  expect(res.status).toBe(200);
+  expect(data.results).toBeDefined();
+  expect(data.results.length).toBeGreaterThan(0);
+});
+
+// TODO: เขียน test ดังต่อไปนี้
+// - Search with empty query
+// - Search with special characters
+// - Search returns correct product fields
+
+// Test 2: Pagination
+test('Pagination returns correct items per page', async () => {
+  const res = await fetch(`${API_URL}/products?page=1&limit=10`);
+  const data = await res.json();
+
+  expect(res.status).toBe(200);
+  expect(data.items.length).toBeLessThanOrEqual(10);
+  expect(data.total).toBeDefined();
+  expect(data.currentPage).toBe(1);
+});
+
+// TODO: เขียน test สำหรับ pagination
+// - Test page 2, 3, etc.
+// - Test invalid page numbers
+// - Test different limits
+
+// Test 3: Cart Operations
+test('Add item to cart', async () => {
+  const res = await fetch(`${API_URL}/cart/add`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${testToken}`
+    },
+    body: JSON.stringify({ productId: 1, quantity: 2 })
+  });
+  const data = await res.json();
+
+  expect(res.status).toBe(200);
+  expect(data.cartTotal).toBeGreaterThan(0);
+});
+
+// TODO: เขียน test เพิ่มเติม
+// - Add duplicate item (should increase quantity)
+// - Add with invalid quantity
+// - Remove item from cart
+// - Clear cart</code></pre>
+  </div>
+
+  <h2>📋 Exercise 3: E2E Test เพิ่มเติม</h2>
+  <p>ไฟล์: <code>tests/exercises/exercise-03.test.js</code></p>
+  <p>
+    ภารกิจ: วางแผน user journey และเขียน E2E tests
+    ทดสอบสถานการณ์การใช้งานที่แตกต่างกัน
+  </p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/exercises/exercise-03.test.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { test, expect } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('http://localhost:5173');
+});
+
+// Test 1: Guest Browsing
+test('Guest can browse products without login', async ({ page }) => {
+  const productCards = await page.locator('[data-testid="product-card"]').count();
+  expect(productCards).toBeGreaterThan(0);
+});
+
+// TODO: เขียน test scenarios ต่อไปนี้
+// - Guest can search products
+// - Guest sees login prompt when adding to cart
+// - Guest can view product details
+
+// Test 2: User Registration & Login
+test('User can register and login', async ({ page }) => {
+  const email = `user-${Date.now()}@test.com`;
+
+  // Go to register page
+  await page.click('[data-testid="nav-register"]');
+
+  // Fill registration form
+  await page.fill('[data-testid="register-email"]', email);
+  await page.fill('[data-testid="register-password"]', 'Password123!');
+  await page.click('[data-testid="register-btn"]');
+
+  // Should be logged in
+  await expect(page.locator('[data-testid="user-profile"]')).toBeVisible();
+});
+
+// TODO: เขียน test
+// - Register with existing email (should fail)
+// - Login with wrong password
+// - Logout functionality
+
+// Test 3: Complete Shopping Flow
+test('User can complete purchase', async ({ page }) => {
+  const email = `buyer-${Date.now()}@test.com`;
+
+  // 1. Register
+  await page.click('[data-testid="nav-register"]');
+  await page.fill('[data-testid="register-email"]', email);
+  await page.fill('[data-testid="register-password"]', 'Password123!');
+  await page.click('[data-testid="register-btn"]');
+
+  // 2. Add to cart
+  await page.click('[data-testid="product-card"] >> nth=0');
+  await page.click('[data-testid="add-to-cart-btn"]');
+
+  // 3. Go to cart
+  await page.click('[data-testid="cart-icon"]');
+  const cartItems = await page.locator('[data-testid="cart-item"]').count();
+  expect(cartItems).toBe(1);
+
+  // 4. Checkout
+  await page.click('[data-testid="checkout-btn"]');
+  await page.fill('[data-testid="card-number"]', '4111111111111111');
+  await page.click('[data-testid="pay-btn"]');
+
+  // 5. Verify success
+  await expect(page.locator('[data-testid="success-message"]')).toBeVisible();
+});</code></pre>
+  </div>
+
+  <h2>วิธีรันแบบฝึกหัด</h2>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">Terminal</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># รัน Exercise tests ทั้งหมด (3 ไฟล์)
+docker-compose run test-exercises</code></pre>
+  </div>
+
+  <h2>🔎 รันเฉพาะไฟล์</h2>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># รันเฉพาะ Exercise 1 (Unit Test เพิ่มเติม)
+docker-compose run test-exercises npx vitest run tests/exercises/exercise-01.test.js
+
+# รันเฉพาะ Exercise 2
+docker-compose run test-exercises npx vitest run tests/exercises/exercise-02.test.js
+
+# รันเฉพาะ Exercise 3
+docker-compose run test-exercises npx vitest run tests/exercises/exercise-03.test.js</code></pre>
+  </div>
+
+  <div class="info-card">
+    <h4>💡 Watch Mode (ต้องมี Node.js ในเครื่อง)</h4>
+    <p>รันแบบ watch จะ re-run อัตโนมัติเมื่อแก้ไฟล์:</p>
+    <pre style="margin:8px 0 0;"><code>npx vitest --watch tests/exercises/exercise-01.test.js</code></pre>
+  </div>
+
+  <h2>📊 ขั้นตอนการทำแบบฝึกหัด</h2>
+  <ol>
+    <li>เปิดไฟล์ exercise ที่ต้องการ (เช่น <code>tests/exercises/exercise-01.test.js</code>)</li>
+    <li>อ่าน test cases ตัวอย่างที่มีให้เพื่อทำความเข้าใจ pattern</li>
+    <li>หาส่วนที่เขียน <code>// TODO:</code> — นี่คือส่วนที่ต้องเขียนเพิ่ม</li>
+    <li>เขียน test cases ตาม hint ที่บอกไว้</li>
+    <li>รันเฉพาะไฟล์นั้นเพื่อเช็คว่า test ผ่าน</li>
+    <li>ถ้า FAIL ให้อ่าน error message แล้วแก้ไข</li>
+  </ol>
+
+  <div class="info-card">
+    <strong>💡 Tips:</strong> ถ้าติดขัด ให้ดูตัวอย่าง test จากบทเรียนที่แล้ว (Lab 03-08) เพื่อความเข้าใจมากขึ้น ดูไฟล์ในโฟลเดอร์ <code>tests/unit/</code> และ <code>tests/strategies/</code> เป็นตัวอย่าง
+  </div>
+
+  <div style="margin-top:32px; display:flex; gap:12px; justify-content:space-between;">
+    <a href="lab-08-performance.html" class="btn btn-secondary">← Lab 08</a>
+    <a href="lab-10-tdd.html" class="btn btn-primary">Lab 10 →</a>
+  </div>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

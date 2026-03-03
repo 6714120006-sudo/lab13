@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 10 - TDD | Fullstack Test Workshop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle Sidebar">☰</button>
+    <div class="header-title">🧪 <span>Fullstack Test Workshop</span></div>
+  </div>
+  <div class="header-right">
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 <span class="label">Dark</span></button>
+  </div>
+</header>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section"><div class="sidebar-section-title">🧪 Fullstack Test Workshop</div></div>
+  <a href="index.html" class="sidebar-link"><span class="icon">🏠</span> หน้าหลัก</a>
+  <a href="lab-01-docker.html" class="sidebar-link"><span class="num">01</span> Docker Build & Run</a>
+  <a href="lab-02-explore.html" class="sidebar-link"><span class="num">02</span> Explore the App</a>
+  <a href="lab-03-unit.html" class="sidebar-link"><span class="num">03</span> Unit Testing</a>
+  <a href="lab-04-component.html" class="sidebar-link"><span class="num">04</span> Component Testing</a>
+  <a href="lab-05-integration.html" class="sidebar-link"><span class="num">05</span> Integration Testing</a>
+  <a href="lab-06-e2e.html" class="sidebar-link"><span class="num">06</span> E2E Testing</a>
+  <a href="lab-07-strategies.html" class="sidebar-link"><span class="num">07</span> Testing Strategies</a>
+  <a href="lab-08-performance.html" class="sidebar-link"><span class="num">08</span> Performance Testing</a>
+  <a href="lab-09-exercises.html" class="sidebar-link"><span class="num">09</span> แบบฝึกหัด</a>
+  <a href="lab-10-tdd.html" class="sidebar-link active"><span class="num">10</span> TDD</a>
+</nav>
+
+<main class="main-content">
+
+  <h1>🔴🟢🔵 Lab 10 - TDD (Test-Driven Development)</h1>
+
+  <h2>TDD คืออะไร?</h2>
+  <p>
+    TDD คือกระบวนการเขียนโค้ดที่เริ่มจากการเขียน test ก่อน
+    จากนั้นจึงเขียน code เพื่อให้ test ผ่าน
+    สุดท้ายปรับปรุง code ให้ดีขึ้น (refactor)
+  </p>
+
+  <h2>🔄 TDD Cycle: Red → Green → Refactor</h2>
+
+  <div class="info-card">
+    <strong>🔴 Red (ล้มเหลว):</strong> เขียน test ก่อน → รัน → TEST FAIL (ปกติ)<br>
+    <strong>🟢 Green (สำเร็จ):</strong> เขียน code ขั้นต่ำให้ test ผ่าน<br>
+    <strong>🔵 Refactor (ปรับปรุง):</strong> ทำให้ code สะอาดและเข้าใจง่าย
+  </div>
+
+  <h2>📦 TDD Lab 1: Wishlist Feature</h2>
+  <p>ไฟล์: <code>tests/tdd/tdd-01-wishlist.test.js</code></p>
+  <p>
+    ภารกิจ: ตามหลักการ TDD เขียน test ก่อน แล้ว implement ฟังก์ชัน wishlist
+    Functions ที่ต้อง implement:
+  </p>
+  <ul>
+    <li><code>addToWishlist(userId, productId)</code></li>
+    <li><code>getWishlist(userId)</code></li>
+    <li><code>removeFromWishlist(userId, productId)</code></li>
+    <li><code>isInWishlist(userId, productId)</code></li>
+  </ul>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/tdd/tdd-01-wishlist.test.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { test, expect, beforeEach } from 'vitest';
+import { addToWishlist, getWishlist, removeFromWishlist, isInWishlist } from '../../src/wishlist.js';
+
+beforeEach(() => {
+  // Clear wishlist before each test
+  // Reset to empty state
+});
+
+test('Add product to wishlist', () => {
+  addToWishlist(1, 101);
+  const wishlist = getWishlist(1);
+
+  expect(wishlist).toContain(101);
+  expect(wishlist.length).toBe(1);
+});
+
+test('Get empty wishlist for new user', () => {
+  const wishlist = getWishlist(999);
+  expect(wishlist).toEqual([]);
+});
+
+test('Remove product from wishlist', () => {
+  addToWishlist(1, 101);
+  addToWishlist(1, 102);
+  removeFromWishlist(1, 101);
+
+  const wishlist = getWishlist(1);
+  expect(wishlist).toContain(102);
+  expect(wishlist).not.toContain(101);
+});
+
+test('Check if product is in wishlist', () => {
+  addToWishlist(1, 101);
+
+  expect(isInWishlist(1, 101)).toBe(true);
+  expect(isInWishlist(1, 102)).toBe(false);
+});
+
+test('Wishlist prevents duplicates', () => {
+  addToWishlist(1, 101);
+  addToWishlist(1, 101);
+
+  const wishlist = getWishlist(1);
+  expect(wishlist.length).toBe(1);
+});</code></pre>
+  </div>
+
+  <p><code>src/wishlist.js</code> ที่ต้อง implement:</p>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">src/wishlist.js (TODO: implement)</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">// Store wishlists in memory (or use database)
+const wishlists = {};
+
+export function addToWishlist(userId, productId) {
+  // TODO: implement
+}
+
+export function getWishlist(userId) {
+  // TODO: implement
+}
+
+export function removeFromWishlist(userId, productId) {
+  // TODO: implement
+}
+
+export function isInWishlist(userId, productId) {
+  // TODO: implement
+}</code></pre>
+  </div>
+
+  <h2>📝 TDD Lab 2: Product Reviews</h2>
+  <p>ไฟล์: <code>tests/tdd/tdd-02-review.test.js</code></p>
+  <p>
+    ภารกิจ: implement review system ที่รองรับ:
+  </p>
+  <ul>
+    <li>Rating 1-5 เท่านั้น</li>
+    <li>ผู้ใช้คนเดียวสามารถรีวิว product คนเดียวได้ 1 ครั้ง</li>
+    <li>ดึงรีวิวทั้งหมดสำหรับ product</li>
+    <li>คำนวณ average rating</li>
+  </ul>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/tdd/tdd-02-review.test.js (snippet)</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { test, expect } from 'vitest';
+import { addReview, getReviews, getAverageRating } from '../../src/review.js';
+
+test('Add review with valid rating (1-5)', () => {
+  addReview(1, 101, 5, 'Excellent product!');
+  const reviews = getReviews(101);
+
+  expect(reviews.length).toBe(1);
+  expect(reviews[0].rating).toBe(5);
+  expect(reviews[0].comment).toBe('Excellent product!');
+});
+
+test('Reject rating outside 1-5 range', () => {
+  expect(() => addReview(1, 101, 0, 'Bad')).toThrow();
+  expect(() => addReview(1, 101, 6, 'Good')).toThrow();
+});
+
+test('User can only leave one review per product', () => {
+  addReview(1, 101, 5, 'First review');
+  addReview(1, 101, 3, 'Changed my mind');
+
+  const reviews = getReviews(101);
+  expect(reviews.length).toBe(1);
+  expect(reviews[0].rating).toBe(3); // Latest review
+});
+
+test('Calculate average rating', () => {
+  addReview(1, 101, 5, 'Excellent');
+  addReview(2, 101, 3, 'Good');
+  addReview(3, 101, 4, 'Great');
+
+  const avg = getAverageRating(101);
+  expect(avg).toBe(4);
+});</code></pre>
+  </div>
+
+  <h2>💰 TDD Lab 3: Discount Rules</h2>
+  <p>ไฟล์: <code>tests/tdd/tdd-03-discount.test.js</code></p>
+  <p>
+    ภารกิจ: implement discount logic ที่มี rules หลายอย่าง:
+  </p>
+  <ul>
+    <li>Bulk discount: ซื้อ 10+ items ลด 10%</li>
+    <li>Seasonal: ช่วงโปรโมชั่น special discount</li>
+    <li>Member discount: สมาชิก premium ลด 15%</li>
+    <li>Combine discounts (ใช้ discount ที่ดีที่สุด)</li>
+  </ul>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/tdd/tdd-03-discount.test.js (snippet)</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { test, expect } from 'vitest';
+import { applyDiscount } from '../../src/discount.js';
+
+test('Apply bulk discount for 10+ items', () => {
+  const order = {
+    items: Array(10).fill({ price: 100 }),
+    totalPrice: 1000,
+    userType: 'regular'
+  };
+
+  const result = applyDiscount(order);
+  expect(result.discountPercent).toBe(10);
+  expect(result.finalPrice).toBe(900);
+});
+
+test('Apply member discount for premium users', () => {
+  const order = {
+    items: [{ price: 100 }],
+    totalPrice: 100,
+    userType: 'premium'
+  };
+
+  const result = applyDiscount(order);
+  expect(result.discountPercent).toBe(15);
+  expect(result.finalPrice).toBe(85);
+});
+
+test('Use best discount when multiple apply', () => {
+  const order = {
+    items: Array(10).fill({ price: 100 }), // 10% bulk discount
+    totalPrice: 1000,
+    userType: 'premium' // 15% member discount
+  };
+
+  const result = applyDiscount(order);
+  // Should use 15% (best) not 10%
+  expect(result.discountPercent).toBe(15);
+  expect(result.finalPrice).toBe(850);
+});</code></pre>
+  </div>
+
+  <h2>📦 TDD Lab 4: Inventory Management</h2>
+  <p>ไฟล์: <code>tests/tdd/tdd-04-inventory.test.js</code></p>
+  <p>
+    ภารกิจ: implement inventory system ที่มี:
+  </p>
+  <ul>
+    <li><code>checkStock(productId)</code> - ตรวจสต็อก</li>
+    <li><code>reserveStock(productId, quantity)</code> - จองสต็อก</li>
+    <li><code>releaseStock(productId, quantity)</code> - คืนสต็อก</li>
+    <li>Handle concurrent reservations safely</li>
+  </ul>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/tdd/tdd-04-inventory.test.js (snippet)</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { test, expect } from 'vitest';
+import { checkStock, reserveStock, releaseStock } from '../../src/inventory.js';
+
+test('Check available stock for product', () => {
+  const stock = checkStock(101);
+  expect(stock).toBeGreaterThanOrEqual(0);
+});
+
+test('Reserve stock when available', () => {
+  const available = checkStock(101);
+  if (available >= 5) {
+    const success = reserveStock(101, 5);
+    expect(success).toBe(true);
+
+    const newStock = checkStock(101);
+    expect(newStock).toBe(available - 5);
+  }
+});
+
+test('Fail to reserve when insufficient stock', () => {
+  const available = checkStock(101);
+  const success = reserveStock(101, available + 100);
+
+  expect(success).toBe(false);
+  expect(checkStock(101)).toBe(available); // Stock unchanged
+});
+
+test('Release reserved stock', () => {
+  const initial = checkStock(101);
+
+  reserveStock(101, 10);
+  releaseStock(101, 10);
+
+  const final = checkStock(101);
+  expect(final).toBe(initial);
+});</code></pre>
+  </div>
+
+  <h2>วิธีรัน TDD Tests</h2>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">Terminal</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># รัน TDD tests ทั้งหมด (4 ไฟล์)
+docker-compose run test-tdd</code></pre>
+  </div>
+
+  <h2>🔎 รันเฉพาะไฟล์</h2>
+  <p>ทำทีละ Lab เริ่มจาก Lab 1 ให้ผ่านก่อนค่อยไปต่อ:</p>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># TDD Lab 1: Wishlist
+docker-compose run test-tdd npx vitest run tests/tdd/tdd-01-wishlist.test.js
+
+# TDD Lab 2: Review
+docker-compose run test-tdd npx vitest run tests/tdd/tdd-02-review.test.js
+
+# TDD Lab 3: Discount
+docker-compose run test-tdd npx vitest run tests/tdd/tdd-03-discount.test.js
+
+# TDD Lab 4: Inventory
+docker-compose run test-tdd npx vitest run tests/tdd/tdd-04-inventory.test.js</code></pre>
+  </div>
+
+  <div class="warning-card">
+    <strong>⚠️ สำคัญ:</strong> ทั้ง 4 TDD labs จะ FAIL ตอนแรก เพราะฟังก์ชันยังไม่ได้ implement
+    ภารกิจคือเขียน code ให้ tests ผ่านทั้งหมด
+  </div>
+
+  <h2>📝 ขั้นตอน TDD</h2>
+  <ol>
+    <li><strong>🔴 Red — อ่าน tests:</strong> เปิดไฟล์ test อ่านว่าแต่ละ test คาดหวังอะไร</li>
+    <li><strong>🔴 Red — รัน tests:</strong> ควรเห็น FAIL ทั้งหมด (ปกติ! เพราะยังไม่ได้เขียน code)</li>
+    <li><strong>🟢 Green — เขียน code:</strong> สร้างไฟล์ เช่น <code>src/wishlist.js</code> แล้ว implement ฟังก์ชันขั้นต่ำให้ test ผ่าน</li>
+    <li><strong>🟢 Green — รัน tests อีกครั้ง:</strong> ควรเห็น PASS</li>
+    <li><strong>🔵 Refactor:</strong> ทำให้ code สะอาด เช่น ลด duplication, ตั้งชื่อให้ดีขึ้น</li>
+    <li><strong>🔄 Repeat:</strong> ทำ test ถัดไปจนผ่านทั้งหมด</li>
+  </ol>
+
+  <h2>🎯 ลองทำ</h2>
+
+  <div class="info-card">
+    <h4>โจทย์ 1: เริ่มจาก Wishlist</h4>
+    <p>1. รัน <code>docker-compose run test-tdd npx vitest run tests/tdd/tdd-01-wishlist.test.js</code></p>
+    <p>2. ดู error message — บอกว่าหาไฟล์ <code>src/wishlist.js</code> ไม่เจอ</p>
+    <p>3. สร้างไฟล์ <code>src/wishlist.js</code> แล้ว export ฟังก์ชันที่ test ต้องการ</p>
+    <p>4. รัน test อีกครั้ง — ทำให้ผ่านทีละ test case</p>
+  </div>
+
+  <div class="info-card">
+    <h4>โจทย์ 2: คำถามวิเคราะห์</h4>
+    <p><strong>คำถาม:</strong> ทำไม TDD ต้องเริ่มจาก Red (test FAIL) ก่อน? ถ้าเขียน code ก่อนแล้วค่อยเขียน test ทำไมถึงไม่ดี?</p>
+    <p><strong>Hint:</strong> คิดถึงกรณีที่ test ผ่านทั้งที่ code ยังไม่ถูก...</p>
+  </div>
+
+  <div class="info-card">
+    <strong>💡 Hint:</strong> เขียน implementation ที่ simplest first — ถ้า test ต้องการ <code>getWishlist()</code> return array ก็ return <code>[]</code> ก่อน แล้วค่อยเพิ่ม logic ทีละ test
+  </div>
+
+  <div style="margin-top:32px; display:flex; gap:12px; justify-content:space-between;">
+    <a href="lab-09-exercises.html" class="btn btn-secondary">← Lab 09</a>
+    <a href="index.html" class="btn btn-primary">กลับหน้าหลัก →</a>
+  </div>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 07 - Testing Strategies | Fullstack Test Workshop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle Sidebar">☰</button>
+    <div class="header-title">🧪 <span>Fullstack Test Workshop</span></div>
+  </div>
+  <div class="header-right">
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 <span class="label">Dark</span></button>
+  </div>
+</header>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section"><div class="sidebar-section-title">🧪 Fullstack Test Workshop</div></div>
+  <a href="index.html" class="sidebar-link"><span class="icon">🏠</span> หน้าหลัก</a>
+  <a href="lab-01-docker.html" class="sidebar-link"><span class="num">01</span> Docker Build & Run</a>
+  <a href="lab-02-explore.html" class="sidebar-link"><span class="num">02</span> Explore the App</a>
+  <a href="lab-03-unit.html" class="sidebar-link"><span class="num">03</span> Unit Testing</a>
+  <a href="lab-04-component.html" class="sidebar-link"><span class="num">04</span> Component Testing</a>
+  <a href="lab-05-integration.html" class="sidebar-link"><span class="num">05</span> Integration Testing</a>
+  <a href="lab-06-e2e.html" class="sidebar-link"><span class="num">06</span> E2E Testing</a>
+  <a href="lab-07-strategies.html" class="sidebar-link active"><span class="num">07</span> Testing Strategies</a>
+  <a href="lab-08-performance.html" class="sidebar-link"><span class="num">08</span> Performance Testing</a>
+  <a href="lab-09-exercises.html" class="sidebar-link"><span class="num">09</span> แบบฝึกหัด</a>
+  <a href="lab-10-tdd.html" class="sidebar-link"><span class="num">10</span> TDD</a>
+</nav>
+
+<main class="main-content">
+
+  <h1>🎯 Lab 07 - Testing Strategies (Mock/Stub/Spy)</h1>
+
+  <h2>ทำไมต้องรู้ Testing Strategies?</h2>
+  <p>
+    บางครั้งเราไม่สามารถทดสอบฟังก์ชันตรงๆ ได้เพราะมันพึ่งพา external dependencies
+    เช่น API calls, database queries, หรือ file system ดังนั้นเราต้องจำลอง (mock) ส่วนที่ซับซ้อน
+    แล้วทดสอบฟังก์ชันของเราเอง
+  </p>
+
+  <h2>🔴 Mock - จำลองฟังก์ชันทั้งตัว</h2>
+  <p>
+    Mock สร้างฟังก์ชันหลอม (fake function) ที่ไม่ทำงานจริง
+    เราสามารถตรวจว่าถูกเรียกกี่ครั้ง และเรียกด้วย argument อะไร
+  </p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/strategies/mock.test.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { test, expect, vi } from 'vitest';
+
+// Mock API call
+const mockFetch = vi.fn(() =>
+  Promise.resolve({
+    ok: true,
+    json: () => Promise.resolve([{ id: 1, name: 'Laptop' }])
+  })
+);
+
+async function getProducts() {
+  const response = await mockFetch('/api/products');
+  if (!response.ok) throw new Error('Failed to fetch');
+  return response.json();
+}
+
+test('getProducts calls fetch with correct URL', async () => {
+  await getProducts();
+
+  expect(mockFetch).toHaveBeenCalled();
+  expect(mockFetch).toHaveBeenCalledWith('/api/products');
+  expect(mockFetch).toHaveBeenCalledTimes(1);
+});
+
+test('getProducts returns product list', async () => {
+  const products = await getProducts();
+  expect(products).toEqual([{ id: 1, name: 'Laptop' }]);
+});</code></pre>
+  </div>
+
+  <h2>🟡 Stub - จำลอง Return Value</h2>
+  <p>
+    Stub เป็น Mock ที่มี return value ที่เรากำหนด
+    ใช้เมื่อเราต้องการควบคุมสิ่งที่ฟังก์ชัน "ส่งกลับ"
+  </p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/strategies/stub.test.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { test, expect, vi } from 'vitest';
+
+// Stub - return specific value
+const mockDb = {
+  query: vi.fn()
+    .mockResolvedValueOnce([{ id: 1, email: 'user@test.com' }])
+    .mockResolvedValueOnce([])
+    .mockRejectedValueOnce(new Error('DB Error'))
+};
+
+test('First call returns users', async () => {
+  const result = await mockDb.query('SELECT * FROM users');
+  expect(result).toHaveLength(1);
+});
+
+test('Second call returns empty', async () => {
+  const result = await mockDb.query('SELECT * FROM users WHERE id > 100');
+  expect(result).toHaveLength(0);
+});
+
+test('Third call throws error', async () => {
+  await expect(mockDb.query('INVALID')).rejects.toThrow('DB Error');
+});</code></pre>
+  </div>
+
+  <h2>🔵 Spy - ดักฟังก์ชันจริง</h2>
+  <p>
+    Spy ดักฟังก์ชันจริง เห็นว่าถูกเรียกไหม แต่ยังทำงานจริง
+    ใช้เมื่อเราต้องการทดสอบว่าฟังก์ชันถูกเรียก แต่ให้มันทำงานไป
+  </p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/strategies/spy.test.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { test, expect, vi } from 'vitest';
+
+const console_module = { log: console.log };
+
+function notifyUser(message) {
+  console_module.log(`[NOTIFY] ${message}`);
+  return true;
+}
+
+test('notifyUser logs message (spy)', () => {
+  const spy = vi.spyOn(console_module, 'log');
+
+  const result = notifyUser('Welcome!');
+
+  expect(spy).toHaveBeenCalledWith('[NOTIFY] Welcome!');
+  expect(result).toBe(true);
+  spy.mockRestore();
+});</code></pre>
+  </div>
+
+  <h2>📋 Fixture - ข้อมูลทดสอบที่เตรียมไว้</h2>
+  <p>ข้อมูลทดสอบที่ใช้ซ้ำได้หลายครั้ง:</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/strategies/fixture.test.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { test, expect, beforeEach } from 'vitest';
+
+let user;
+
+beforeEach(() => {
+  user = {
+    id: 1,
+    email: 'test@example.com',
+    name: 'John Doe',
+    role: 'user'
+  };
+});
+
+test('User email is valid', () => {
+  expect(user.email).toContain('@');
+});
+
+test('User has role', () => {
+  expect(user.role).toBe('user');
+});</code></pre>
+  </div>
+
+  <h2>📸 Snapshot - บันทึก Output</h2>
+  <p>เขียน output ลงไฟล์แล้วเทียบกับครั้งหน้า ดีสำหรับ UI rendering:</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/strategies/snapshot.test.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { test, expect } from 'vitest';
+
+function renderProductCard(product) {
+  return `
+    <div class="product-card">
+      <h3>${product.name}</h3>
+      <p>$${product.price}</p>
+    </div>
+  `.trim();
+}
+
+test('Product card renders correctly', () => {
+  const html = renderProductCard({ name: 'Laptop', price: 999 });
+  expect(html).toMatchSnapshot();
+});</code></pre>
+  </div>
+
+  <h2>🔄 Parameterized Tests - ทดสอบหลาย Input</h2>
+  <p>ทดสอบฟังก์ชันเดียวกับ input หลาย ๆ ชุด:</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/strategies/parameterized.test.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { test, expect } from 'vitest';
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+test.each([
+  ['user@example.com', true],
+  ['invalid-email', false],
+  ['test@domain.co.uk', true],
+  ['@example.com', false],
+])('isValidEmail(%s) returns %s', (email, expected) => {
+  expect(isValidEmail(email)).toBe(expected);
+});</code></pre>
+  </div>
+
+  <h2>⚠️ Error Handling - ทดสอบ Error</h2>
+  <p>ตรวจว่าฟังก์ชัน throw error ที่ถูกต้อง:</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/strategies/error.test.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { test, expect } from 'vitest';
+
+function processPayment(amount) {
+  if (amount <= 0) throw new Error('Invalid amount');
+  if (amount > 100000) throw new Error('Amount too large');
+  return { success: true, amount };
+}
+
+test('Throws error for negative amount', () => {
+  expect(() => processPayment(-10)).toThrow('Invalid amount');
+});
+
+test('Throws error for large amount', () => {
+  expect(() => processPayment(999999)).toThrow('Amount too large');
+});
+
+test('Success for valid amount', () => {
+  const result = processPayment(100);
+  expect(result.success).toBe(true);
+});</code></pre>
+  </div>
+
+  <h2>รัน Testing Strategies</h2>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">Terminal</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># รัน Strategies tests ทั้งหมด (7 ไฟล์)
+docker-compose run test-strategies</code></pre>
+  </div>
+
+  <h2>🔎 รันเฉพาะไฟล์</h2>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># รันเฉพาะ Mock tests
+docker-compose run test-strategies npx vitest run tests/strategies/mock.test.js
+
+# รันเฉพาะ Stub tests
+docker-compose run test-strategies npx vitest run tests/strategies/stub.test.js
+
+# รันเฉพาะ Spy tests
+docker-compose run test-strategies npx vitest run tests/strategies/spy.test.js
+
+# รันเฉพาะ Snapshot tests
+docker-compose run test-strategies npx vitest run tests/strategies/snapshot.test.js
+
+# อื่นๆ: fixture.test.js, error-handling.test.js, parameterized.test.js</code></pre>
+  </div>
+
+  <h2>🎯 ลองทำ</h2>
+
+  <div class="info-card">
+    <h4>โจทย์ 1: Mock vs Spy — ต่างกันตรงไหน?</h4>
+    <p>ดูโค้ด Mock:</p>
+    <pre style="margin:8px 0 0;"><code>const mockFn = vi.fn(() => 'fake result');</code></pre>
+    <p>กับ Spy:</p>
+    <pre style="margin:4px 0 0;"><code>const spy = vi.spyOn(console_module, 'log');</code></pre>
+    <p><strong>คำถาม:</strong> Mock <strong>แทนที่</strong> ฟังก์ชันจริงหรือเปล่า? แล้ว Spy ล่ะ? กรณีไหนควรใช้แบบไหน?</p>
+  </div>
+
+  <div class="info-card">
+    <h4>โจทย์ 2: เขียน Spy เพิ่ม</h4>
+    <p>เปิด <code>tests/strategies/spy.test.js</code> แล้วเพิ่ม:</p>
+    <pre style="margin:8px 0 0;"><code>test('console.error should be called when error occurs', () => {
+  const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+  // TODO: เขียนฟังก์ชันที่เรียก console.error
+  // แล้วตรวจว่า spy ถูกเรียก
+
+  spy.mockRestore();
+});</code></pre>
+  </div>
+
+  <div class="info-card">
+    <h4>โจทย์ 3: Stub — mockResolvedValueOnce</h4>
+    <p><strong>คำถาม:</strong> ถ้าเรียก <code>mockDb.query()</code> ครั้งที่ 4 (เกินจำนวนที่ตั้งไว้) จะได้ผลอะไร? ลองเขียน test ทดสอบดู</p>
+  </div>
+
+  <div style="margin-top:32px; display:flex; gap:12px; justify-content:space-between;">
+    <a href="lab-06-e2e.html" class="btn btn-secondary">← Lab 06</a>
+    <a href="lab-08-performance.html" class="btn btn-primary">Lab 08 →</a>
+  </div>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

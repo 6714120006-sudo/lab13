@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>หน้าหลัก | Fullstack Test Workshop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle Sidebar">☰</button>
+    <div class="header-title">🧪 <span>Fullstack Test Workshop</span></div>
+  </div>
+  <div class="header-right">
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 <span class="label">Dark</span></button>
+  </div>
+</header>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section"><div class="sidebar-section-title">🧪 Fullstack Test Workshop</div></div>
+  <a href="index.html" class="sidebar-link active"><span class="icon">🏠</span> หน้าหลัก</a>
+  <a href="lab-01-docker.html" class="sidebar-link"><span class="num">01</span> Docker Build & Run</a>
+  <a href="lab-02-explore.html" class="sidebar-link"><span class="num">02</span> Explore the App</a>
+  <a href="lab-03-unit.html" class="sidebar-link"><span class="num">03</span> Unit Testing</a>
+  <a href="lab-04-component.html" class="sidebar-link"><span class="num">04</span> Component Testing</a>
+  <a href="lab-05-integration.html" class="sidebar-link"><span class="num">05</span> Integration Testing</a>
+  <a href="lab-06-e2e.html" class="sidebar-link"><span class="num">06</span> E2E Testing</a>
+  <a href="lab-07-strategies.html" class="sidebar-link"><span class="num">07</span> Testing Strategies</a>
+  <a href="lab-08-performance.html" class="sidebar-link"><span class="num">08</span> Performance Testing</a>
+  <a href="lab-09-exercises.html" class="sidebar-link"><span class="num">09</span> แบบฝึกหัด</a>
+  <a href="lab-10-tdd.html" class="sidebar-link"><span class="num">10</span> TDD</a>
+</nav>
+
+<main class="main-content">
+  <div class="hero">
+    <h1>Fullstack Test Workshop</h1>
+    <h2>E-Commerce Testing Lab — เรียนรู้การทดสอบ ผ่าน Docker</h2>
+  </div>
+
+  <h2>ยินดีต้อนรับ</h2>
+  <p>คอร์สนี้จะสอนวิธีการทดสอบแอปพลิเคชัน E-Commerce แบบครบวงจร (Fullstack) โดยเริ่มจาก Docker setup แล้วเรียนรู้ Unit Testing, Component Testing, Integration Testing, E2E Testing และ Testing Strategies ด้วยเครื่องมือและวิธีการที่นำมาใช้จริงในอุตสาหกรรม</p>
+
+  <h2>ทำไมต้องเริ่มจาก Docker?</h2>
+  <div class="info-card">
+    <h4>🐳 Docker-First Approach</h4>
+    <p>ตั้งแต่เริ่มต้น ทุกคนจะได้ environment เดียวกัน ไม่ต้อง install Node.js, npm หรือ dependencies ต่างๆ ด้วยตัวเอง Docker ช่วยให้ทำการทดสอบได้ทันที</p>
+  </div>
+
+  <div class="info-card">
+    <h4>🧪 ครบทุกประเภท Test</h4>
+    <p>เรียนรู้ Unit Testing, Component Testing, Integration Testing, E2E Testing และ Testing Strategies ในที่เดียว พร้อมตัวอย่างจริงบนแอป E-Commerce</p>
+  </div>
+
+  <div class="info-card">
+    <h4>📝 แบบฝึกหัด + TDD</h4>
+    <p>ทำแบบฝึกหัด เรียนรู้ Test-Driven Development (TDD) และปฏิบัติจริง เพื่อให้ความเข้าใจลึกขึ้น</p>
+  </div>
+
+  <h2>Quick Start</h2>
+  <p>เริ่มต้นง่ายๆ ด้วย Docker คำสั่งง่ายๆ เพียง 3 ขั้นตอน:</p>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># Step 1: Build Docker image
+docker-compose build app
+
+# Step 2: Run the app
+docker-compose up app
+# เปิด http://localhost:3000
+
+# Step 3: Run tests
+docker-compose run test-unit
+docker-compose run test-integration
+docker-compose run test-strategies
+docker-compose run test-e2e</code></pre>
+  </div>
+
+  <h2>10 Labs ในคอร์สนี้</h2>
+  <div class="labs-grid">
+    <a href="lab-01-docker.html" class="lab-card">
+      <div class="lab-card-num">01</div>
+      <h3>Docker Build & Run</h3>
+      <p>สร้าง Docker image, รัน app, สำรวจ endpoints</p>
+    </a>
+    <a href="lab-02-explore.html" class="lab-card">
+      <div class="lab-card-num">02</div>
+      <h3>Explore the App</h3>
+      <p>ทำความเข้าใจฟีเจอร์, API, structure โปรเจกต์</p>
+    </a>
+    <a href="lab-03-unit.html" class="lab-card">
+      <div class="lab-card-num">03</div>
+      <h3>Unit Testing</h3>
+      <p>ทดสอบ functions และ utilities เดี่ยวๆ</p>
+    </a>
+    <a href="lab-04-component.html" class="lab-card">
+      <div class="lab-card-num">04</div>
+      <h3>Component Testing</h3>
+      <p>ทดสอบ Vue components</p>
+    </a>
+    <a href="lab-05-integration.html" class="lab-card">
+      <div class="lab-card-num">05</div>
+      <h3>Integration Testing</h3>
+      <p>ทดสอบ API endpoints และ database flows</p>
+    </a>
+    <a href="lab-06-e2e.html" class="lab-card">
+      <div class="lab-card-num">06</div>
+      <h3>E2E Testing</h3>
+      <p>ทดสอบจากมุมมองผู้ใช้ด้วย Playwright</p>
+    </a>
+    <a href="lab-07-strategies.html" class="lab-card">
+      <div class="lab-card-num">07</div>
+      <h3>Testing Strategies</h3>
+      <p>Mock, Stub, Spy, Fixture, Snapshot</p>
+    </a>
+    <a href="lab-08-performance.html" class="lab-card">
+      <div class="lab-card-num">08</div>
+      <h3>Performance Testing</h3>
+      <p>ตรวจวัด performance และ optimize</p>
+    </a>
+    <a href="lab-09-exercises.html" class="lab-card">
+      <div class="lab-card-num">09</div>
+      <h3>แบบฝึกหัด</h3>
+      <p>ฝึกเขียน tests ด้วยตัวเอง</p>
+    </a>
+    <a href="lab-10-tdd.html" class="lab-card">
+      <div class="lab-card-num">10</div>
+      <h3>TDD</h3>
+      <p>Test-Driven Development practice</p>
+    </a>
+  </div>
+
+  <h2>Technology Stack</h2>
+  <div class="tech-stack">
+    <div class="tech-badge">Vue 3</div>
+    <div class="tech-badge">Express.js</div>
+    <div class="tech-badge">Vitest</div>
+    <div class="tech-badge">Vue Test Utils</div>
+    <div class="tech-badge">Playwright</div>
+    <div class="tech-badge">Docker</div>
+    <div class="tech-badge">SQLite</div>
+    <div class="tech-badge">JWT Auth</div>
+  </div>
+
+  <h2>โครงสร้างแอป E-Commerce</h2>
+  <ul>
+    <li><strong>Products:</strong> ดูรายการสินค้า 5 ชิ้น, ค้นหา</li>
+    <li><strong>Auth:</strong> ลงทะเบียน, เข้าสู่ระบบ, ออกจากระบบ (JWT)</li>
+    <li><strong>Cart:</strong> เพิ่มสินค้า, ลบ, เปลี่ยนจำนวน, ใช้คูปอง (SAVE10, SAVE20)</li>
+    <li><strong>Orders:</strong> ชำระเงิน, ดูประวัติสั่งซื้อ, ติดตามสถานะ</li>
+  </ul>
+
+  <h2>แนวทางการเรียน</h2>
+  <ol>
+    <li><strong>Lab 01-02:</strong> ตั้งค่า Docker และสำรวจแอป</li>
+    <li><strong>Lab 03:</strong> เริ่มต้น Unit Testing ด้วย validators และ helpers</li>
+    <li><strong>Lab 04-05:</strong> ทดสอบ Components และ API Integration</li>
+    <li><strong>Lab 06:</strong> E2E testing ด้วย Playwright</li>
+    <li><strong>Lab 07-08:</strong> Testing Strategies และ Performance</li>
+    <li><strong>Lab 09-10:</strong> ฝึกเขียน tests ด้วย TDD</li>
+  </ol>
+
+  <div class="success-card">
+    <h4>✅ เตรียมพร้อมหรือยัง?</h4>
+    <p>เริ่มจาก Lab 01 เลย! ตั้งค่า Docker และสร้าง Docker image ของแอป</p>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

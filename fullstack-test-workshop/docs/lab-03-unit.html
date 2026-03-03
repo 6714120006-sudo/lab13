@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 03: Unit Testing | Fullstack Test Workshop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle Sidebar">☰</button>
+    <div class="header-title">🧪 <span>Fullstack Test Workshop</span></div>
+  </div>
+  <div class="header-right">
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 <span class="label">Dark</span></button>
+  </div>
+</header>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section"><div class="sidebar-section-title">🧪 Fullstack Test Workshop</div></div>
+  <a href="index.html" class="sidebar-link"><span class="icon">🏠</span> หน้าหลัก</a>
+  <a href="lab-01-docker.html" class="sidebar-link"><span class="num">01</span> Docker Build & Run</a>
+  <a href="lab-02-explore.html" class="sidebar-link"><span class="num">02</span> Explore the App</a>
+  <a href="lab-03-unit.html" class="sidebar-link active"><span class="num">03</span> Unit Testing</a>
+  <a href="lab-04-component.html" class="sidebar-link"><span class="num">04</span> Component Testing</a>
+  <a href="lab-05-integration.html" class="sidebar-link"><span class="num">05</span> Integration Testing</a>
+  <a href="lab-06-e2e.html" class="sidebar-link"><span class="num">06</span> E2E Testing</a>
+  <a href="lab-07-strategies.html" class="sidebar-link"><span class="num">07</span> Testing Strategies</a>
+  <a href="lab-08-performance.html" class="sidebar-link"><span class="num">08</span> Performance Testing</a>
+  <a href="lab-09-exercises.html" class="sidebar-link"><span class="num">09</span> แบบฝึกหัด</a>
+  <a href="lab-10-tdd.html" class="sidebar-link"><span class="num">10</span> TDD</a>
+</nav>
+
+<main class="main-content">
+  <h1>Lab 03: Unit Testing</h1>
+
+  <h2>Unit Testing คืออะไร?</h2>
+  <p>Unit Testing คือการทดสอบแต่ละส่วนเล็กๆ ของโค้ด (functions, methods) แยกออกจากกัน เพื่อให้แน่ใจว่าแต่ละส่วนทำงานตรงตามที่ต้องการ</p>
+
+  <div class="info-card">
+    <h4>ประโยชน์ของ Unit Tests</h4>
+    <ul style="margin: 0; padding-left: 1.5rem;">
+      <li>ตรวจหาบัค (bugs) ได้เร็ว</li>
+      <li>ทำให้โค้ดสะอาด (refactoring) ได้ปลอดภัย</li>
+      <li>เป็นเอกสารการใช้งาน</li>
+      <li>เพิ่มความเชื่อมั่นในโค้ด</li>
+    </ul>
+  </div>
+
+  <h2>validators.js - Source Code</h2>
+  <p>เราจะทดสอบฟังก์ชันต่างๆ ในไฟล์ validators:</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">server/utils/validators.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">// Validate email format
+export function isValidEmail(email) {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+}
+
+// Validate password (minimum 6 characters)
+export function isValidPassword(password) {
+  return typeof password === 'string' && password.length >= 6;
+}
+
+// Validate quantity (positive integer)
+export function isValidQuantity(quantity) {
+  const q = parseInt(quantity);
+  return !isNaN(q) && q > 0;
+}
+
+// Calculate total from cart items
+export function calculateTotal(items) {
+  return items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+}
+
+// Format currency as ฿X,XXX
+export function formatCurrency(amount) {
+  const rounded = Math.round(amount);
+  return '฿' + rounded.toLocaleString('th-TH');
+}</code></pre>
+  </div>
+
+  <h2>AAA Pattern (Arrange-Act-Assert)</h2>
+  <p>วิธีเขียน Unit Test ที่ดี ประกอบด้วย 3 ส่วน:</p>
+  <ul>
+    <li><strong>Arrange:</strong> เตรียมข้อมูล input</li>
+    <li><strong>Act:</strong> เรียก function ที่ต้องการทดสอบ</li>
+    <li><strong>Assert:</strong> ตรวจสอบผลลัพธ์ว่าถูกต้องหรือไม่</li>
+  </ul>
+
+  <h2>Test Example: isValidEmail</h2>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/unit/validators.test.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { describe, it, expect } from 'vitest';
+import { isValidEmail } from '../../server/utils/validators';
+
+describe('isValidEmail', () => {
+  // Test case 1: Valid email
+  it('should return true for valid email', () => {
+    // Arrange
+    const email = 'user@test.com';
+
+    // Act
+    const result = isValidEmail(email);
+
+    // Assert
+    expect(result).toBe(true);
+  });
+
+  // Test case 2: Invalid email (no @)
+  it('should return false for email without @', () => {
+    const email = 'usertest.com';
+    expect(isValidEmail(email)).toBe(false);
+  });
+
+  // Test case 3: Invalid email (no domain)
+  it('should return false for email without domain', () => {
+    const email = 'user@test';
+    expect(isValidEmail(email)).toBe(false);
+  });
+});</code></pre>
+  </div>
+
+  <h2>More Test Examples</h2>
+
+  <h3>calculateTotal Function</h3>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/unit/validators.test.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { calculateTotal, formatCurrency, isValidQuantity } from '../../server/utils/validators';
+
+describe('calculateTotal', () => {
+  it('should calculate total price correctly', () => {
+    const items = [
+      { price: 100, quantity: 2 },
+      { price: 50, quantity: 3 }
+    ];
+    expect(calculateTotal(items)).toBe(350); // 100*2 + 50*3
+  });
+
+  it('should return 0 for empty items', () => {
+    expect(calculateTotal([])).toBe(0);
+  });
+
+  it('should handle single item', () => {
+    const items = [{ price: 500, quantity: 1 }];
+    expect(calculateTotal(items)).toBe(500);
+  });
+});
+
+describe('formatCurrency', () => {
+  it('should format currency with Thai baht symbol', () => {
+    expect(formatCurrency(1000)).toBe('฿1,000');
+  });
+
+  it('should round decimal places', () => {
+    expect(formatCurrency(1234.56)).toBe('฿1,235');
+  });
+});
+
+describe('isValidQuantity', () => {
+  it('should accept positive integers', () => {
+    expect(isValidQuantity(5)).toBe(true);
+    expect(isValidQuantity('10')).toBe(true);
+  });
+
+  it('should reject zero and negative', () => {
+    expect(isValidQuantity(0)).toBe(false);
+    expect(isValidQuantity(-1)).toBe(false);
+  });
+
+  it('should reject non-numeric values', () => {
+    expect(isValidQuantity('abc')).toBe(false);
+    expect(isValidQuantity(NaN)).toBe(false);
+  });
+});</code></pre>
+  </div>
+
+  <h2>Run Unit Tests</h2>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># รัน Unit tests ทั้งหมด (3 ไฟล์)
+docker-compose run test-unit</code></pre>
+  </div>
+
+  <h2>🔎 รันเฉพาะไฟล์</h2>
+  <p>ถ้าต้องการรัน test แค่ไฟล์เดียว ให้ใส่คำสั่งต่อท้าย (จะ override CMD ใน Dockerfile):</p>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># รันเฉพาะ validators.test.js
+docker-compose run test-unit npx vitest run tests/unit/validators.test.js
+
+# รันเฉพาะ helpers.test.js
+docker-compose run test-unit npx vitest run tests/unit/helpers.test.js
+
+# รันเฉพาะ store.test.js
+docker-compose run test-unit npx vitest run tests/unit/store.test.js</code></pre>
+  </div>
+
+  <div class="info-card">
+    <h4>💡 ถ้าติดตั้ง Node.js ในเครื่อง</h4>
+    <p>สามารถรันได้ตรงๆ โดยไม่ต้องผ่าน Docker:</p>
+    <pre style="margin:8px 0 0;"><code>npx vitest run tests/unit/validators.test.js</code></pre>
+  </div>
+
+  <h2>helpers.js Tests</h2>
+  <p>ยังมี helper functions ที่ต้องทดสอบ เช่น:</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/unit/helpers.test.js (excerpt)</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { generateOrderId, calculateDiscount } from '../../server/utils/helpers';
+
+describe('generateOrderId', () => {
+  it('should generate order ID with ORD- prefix', () => {
+    const id = generateOrderId();
+    expect(id).toMatch(/^ORD-\d{5}$/);
+  });
+});
+
+describe('calculateDiscount', () => {
+  it('should apply 10% discount for SAVE10 coupon', () => {
+    const total = 1000;
+    const discount = calculateDiscount(total, 'SAVE10');
+    expect(discount).toBe(900); // 1000 - 100 (10%)
+  });
+
+  it('should apply 20% discount for SAVE20 coupon', () => {
+    expect(calculateDiscount(1000, 'SAVE20')).toBe(800);
+  });
+
+  it('should return original price for invalid coupon', () => {
+    expect(calculateDiscount(1000, 'INVALID')).toBe(1000);
+  });
+});</code></pre>
+  </div>
+
+  <h2>🎯 ลองทำ</h2>
+
+  <div class="info-card">
+    <h4>โจทย์ 1: อ่านโค้ดแล้วตอบ</h4>
+    <p>ดูฟังก์ชัน <code>isValidPassword</code> ในไฟล์ <code>server/utils/validators.js</code>:</p>
+    <pre style="margin:8px 0 0;"><code>export function isValidPassword(password) {
+  return typeof password === 'string' && password.length >= 6;
+}</code></pre>
+    <p style="margin-top:8px;"><strong>คำถาม:</strong></p>
+    <p>• <code>isValidPassword('12345')</code> ได้ผลอะไร? เพราะอะไร?</p>
+    <p>• <code>isValidPassword(123456)</code> ได้ผลอะไร? (สังเกต: ส่ง number ไม่ใช่ string)</p>
+    <p>• <code>isValidPassword('')</code> ได้ผลอะไร?</p>
+  </div>
+
+  <div class="info-card">
+    <h4>โจทย์ 2: เขียน Test เพิ่ม 1 ตัว</h4>
+    <p>เปิดไฟล์ <code>tests/unit/validators.test.js</code> แล้วเพิ่ม test case ใหม่:</p>
+    <pre style="margin:8px 0 0;"><code>// เพิ่ม test นี้ใน describe('isValidQuantity')
+it('should reject decimal numbers', () => {
+  // TODO: ทดสอบว่า 1.5, 2.7 ไม่ใช่ quantity ที่ถูกต้อง
+  // Hint: ใช้ expect(isValidQuantity(1.5)).toBe(false)
+});</code></pre>
+    <p style="margin-top:8px;">เขียนเสร็จแล้วรัน:</p>
+    <pre style="margin:4px 0 0;"><code>docker-compose run test-unit npx vitest run tests/unit/validators.test.js</code></pre>
+  </div>
+
+  <div class="info-card">
+    <h4>โจทย์ 3: Challenge</h4>
+    <p><code>calculateTotal</code> จะเกิดอะไร ถ้าส่ง item ที่ไม่มี field <code>price</code> หรือ <code>quantity</code> เข้าไป?</p>
+    <p>ลองเขียน test ทดสอบกรณีนี้แล้วดูผล ฟังก์ชันจัดการ edge case นี้ดีพอไหม?</p>
+  </div>
+
+  <div class="success-card">
+    <h4>✅ Unit Testing เสร็จแล้ว</h4>
+    <p>ทดสอบ functions ต่างๆ ด้วย Unit Tests จากนี้ไปคุณเข้าใจฟีเจอร์และสามารถเขียน tests ได้ ขั้นต่อไป Lab 04 จะเรียน Component Testing</p>
+  </div>
+
+  <div style="margin-top:32px; display:flex; gap:12px; justify-content:space-between;">
+    <a href="lab-02-explore.html" class="btn btn-secondary">← Lab 02: Explore the App</a>
+    <a href="lab-04-component.html" class="btn btn-primary">Lab 04: Component Testing →</a>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

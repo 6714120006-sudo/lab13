@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 05: Integration Testing | Fullstack Test Workshop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle Sidebar">☰</button>
+    <div class="header-title">🧪 <span>Fullstack Test Workshop</span></div>
+  </div>
+  <div class="header-right">
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 <span class="label">Dark</span></button>
+  </div>
+</header>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section"><div class="sidebar-section-title">🧪 Fullstack Test Workshop</div></div>
+  <a href="index.html" class="sidebar-link"><span class="icon">🏠</span> หน้าหลัก</a>
+  <a href="lab-01-docker.html" class="sidebar-link"><span class="num">01</span> Docker Build & Run</a>
+  <a href="lab-02-explore.html" class="sidebar-link"><span class="num">02</span> Explore the App</a>
+  <a href="lab-03-unit.html" class="sidebar-link"><span class="num">03</span> Unit Testing</a>
+  <a href="lab-04-component.html" class="sidebar-link"><span class="num">04</span> Component Testing</a>
+  <a href="lab-05-integration.html" class="sidebar-link active"><span class="num">05</span> Integration Testing</a>
+  <a href="lab-06-e2e.html" class="sidebar-link"><span class="num">06</span> E2E Testing</a>
+  <a href="lab-07-strategies.html" class="sidebar-link"><span class="num">07</span> Testing Strategies</a>
+  <a href="lab-08-performance.html" class="sidebar-link"><span class="num">08</span> Performance Testing</a>
+  <a href="lab-09-exercises.html" class="sidebar-link"><span class="num">09</span> แบบฝึกหัด</a>
+  <a href="lab-10-tdd.html" class="sidebar-link"><span class="num">10</span> TDD</a>
+</nav>
+
+<main class="main-content">
+  <h1>Lab 05: Integration Testing (API)</h1>
+
+  <h2>Integration Testing คืออะไร?</h2>
+  <p>Integration Testing คือการทดสอบหลายส่วนทำงานร่วมกัน โดยเฉพาะการทดสอบ API endpoints โดยเรียก API จริง ตรวจสอบว่า request/response ถูกต้อง database operation สำเร็จ ฯลฯ</p>
+
+  <div class="info-card">
+    <h4>API Integration Testing</h4>
+    <p>ทดสอบ API endpoints ด้วยการเรียก HTTP requests จริง ตรวจสอบ status codes, response body, database updates</p>
+  </div>
+
+  <h2>Setup Server สำหรับ Tests</h2>
+  <p>ใช้ beforeAll/afterAll hook เพื่อเริ่มต้นและปิดเซิร์ฟเวอร์</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/integration/api.test.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import request from 'supertest';
+import app from '../../server/index';
+
+describe('API Integration Tests', () => {
+  let server;
+
+  beforeAll(async () => {
+    // Start server on test port
+    server = app.listen(3001);
+    // Wait for server to start
+    await new Promise(resolve => setTimeout(resolve, 100));
+  });
+
+  afterAll(async () => {
+    // Close server after tests
+    server.close();
+  });
+
+  // Tests go here...
+});</code></pre>
+  </div>
+
+  <h2>Test Products API</h2>
+  <p>ทดสอบ GET /api/products endpoint</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/integration/api.test.js (excerpt)</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">describe('Products API', () => {
+  it('should fetch all products', async () => {
+    const response = await request(server)
+      .get('/api/products')
+      .expect(200);
+
+    expect(response.body.success).toBe(true);
+    expect(Array.isArray(response.body.data)).toBe(true);
+    expect(response.body.data.length).toBeGreaterThan(0);
+  });
+
+  it('should filter products by search query', async () => {
+    const response = await request(server)
+      .get('/api/products?search=Laptop')
+      .expect(200);
+
+    expect(response.body.data[0].name).toContain('Laptop');
+  });
+
+  it('should return 404 for non-existent product', async () => {
+    await request(server)
+      .get('/api/products/99999')
+      .expect(404);
+  });
+});</code></pre>
+  </div>
+
+  <h2>Test Auth API</h2>
+  <p>ทดสอบ register, login, get /me endpoints</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/integration/api.test.js (excerpt)</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">describe('Auth API', () => {
+  let token;
+  const testUser = {
+    name: 'Test User',
+    email: 'test@test.com',
+    password: 'password123'
+  };
+
+  it('should register new user', async () => {
+    const response = await request(server)
+      .post('/api/auth/register')
+      .send(testUser)
+      .expect(201);
+
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.email).toBe(testUser.email);
+  });
+
+  it('should login with credentials', async () => {
+    const response = await request(server)
+      .post('/api/auth/login')
+      .send({
+        email: testUser.email,
+        password: testUser.password
+      })
+      .expect(200);
+
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.token).toBeDefined();
+    token = response.body.data.token;
+  });
+
+  it('should fetch current user with valid token', async () => {
+    const response = await request(server)
+      .get('/api/auth/me')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    expect(response.body.data.email).toBe(testUser.email);
+  });
+
+  it('should reject request without token', async () => {
+    await request(server)
+      .get('/api/auth/me')
+      .expect(401);
+  });
+});</code></pre>
+  </div>
+
+  <h2>Test Cart API</h2>
+  <p>ทดสอบ cart operations ที่ต้องมี authentication</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/integration/api.test.js (excerpt)</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">describe('Cart API', () => {
+  let token;
+  let productId = 1;
+
+  // Assume user is logged in and token is available
+  beforeAll(async () => {
+    // Register and login
+    await request(server)
+      .post('/api/auth/register')
+      .send({
+        name: 'Cart User',
+        email: 'cart@test.com',
+        password: 'password123'
+      });
+
+    const loginRes = await request(server)
+      .post('/api/auth/login')
+      .send({
+        email: 'cart@test.com',
+        password: 'password123'
+      });
+
+    token = loginRes.body.data.token;
+  });
+
+  it('should get empty cart initially', async () => {
+    const response = await request(server)
+      .get('/api/cart')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    expect(response.body.data.items).toEqual([]);
+  });
+
+  it('should add product to cart', async () => {
+    const response = await request(server)
+      .post('/api/cart/add')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        productId: productId,
+        quantity: 2
+      })
+      .expect(200);
+
+    expect(response.body.data.items[0].quantity).toBe(2);
+  });
+});</code></pre>
+  </div>
+
+  <h2>Test Orders API - Full Flow</h2>
+  <p>ทดสอบการสั่งซื้อแบบเต็ม: add to cart → apply coupon → checkout</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/integration/api.test.js (excerpt)</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">describe('Orders API - Full Flow', () => {
+  let token;
+
+  beforeAll(async () => {
+    // Setup: Register and login
+    await request(server)
+      .post('/api/auth/register')
+      .send({
+        name: 'Order User',
+        email: 'order@test.com',
+        password: 'password123'
+      });
+
+    const loginRes = await request(server)
+      .post('/api/auth/login')
+      .send({
+        email: 'order@test.com',
+        password: 'password123'
+      });
+
+    token = loginRes.body.data.token;
+  });
+
+  it('should create order and checkout', async () => {
+    // Add product to cart
+    await request(server)
+      .post('/api/cart/add')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        productId: 1,
+        quantity: 1
+      });
+
+    // Checkout
+    const response = await request(server)
+      .post('/api/orders/checkout')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        couponCode: 'SAVE10'
+      })
+      .expect(201);
+
+    expect(response.body.data.orderId).toMatch(/^ORD-\d{5}$/);
+    expect(response.body.data.discount).toBeGreaterThan(0);
+  });
+
+  it('should list user orders', async () => {
+    const response = await request(server)
+      .get('/api/orders')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    expect(Array.isArray(response.body.data)).toBe(true);
+    expect(response.body.data.length).toBeGreaterThan(0);
+  });
+});</code></pre>
+  </div>
+
+  <h2>Run Integration Tests</h2>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># รัน Integration tests ทั้งหมด (4 ไฟล์)
+docker-compose run test-integration</code></pre>
+  </div>
+
+  <h2>🔎 รันเฉพาะไฟล์</h2>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># รันเฉพาะ Products API tests
+docker-compose run test-integration npx vitest run tests/integration/products.test.js
+
+# รันเฉพาะ Auth API tests
+docker-compose run test-integration npx vitest run tests/integration/auth.test.js
+
+# รันเฉพาะ Cart API tests
+docker-compose run test-integration npx vitest run tests/integration/cart.test.js
+
+# รันเฉพาะ Orders API tests
+docker-compose run test-integration npx vitest run tests/integration/orders.test.js</code></pre>
+  </div>
+
+  <h2>🎯 ลองทำ</h2>
+
+  <div class="info-card">
+    <h4>โจทย์ 1: ทดสอบ Error Cases</h4>
+    <p><strong>คำถาม:</strong> ถ้า register ด้วย email ซ้ำ API ควรตอบ status code อะไร? ลองดูใน <code>tests/integration/auth.test.js</code> ว่ามี test case นี้หรือยัง</p>
+  </div>
+
+  <div class="info-card">
+    <h4>โจทย์ 2: เขียน Integration Test เพิ่ม</h4>
+    <p>เปิดไฟล์ <code>tests/integration/products.test.js</code> แล้วเพิ่ม:</p>
+    <pre style="margin:8px 0 0;"><code>it('should search products case-insensitively', async () => {
+  // TODO: ค้นหา "laptop" (ตัวเล็ก) แล้วตรวจว่าเจอ "Laptop" (ตัวใหญ่)
+  // Hint: GET /api/products?search=laptop
+  // แล้ว expect response.body.data.length > 0
+});</code></pre>
+    <p style="margin-top:8px;">เขียนเสร็จแล้วรัน:</p>
+    <pre style="margin:4px 0 0;"><code>docker-compose run test-integration npx vitest run tests/integration/products.test.js</code></pre>
+  </div>
+
+  <div class="info-card">
+    <h4>โจทย์ 3: Unit Test vs Integration Test</h4>
+    <p><strong>คำถาม:</strong> การทดสอบ <code>isValidEmail('test@test.com')</code> เป็น Unit Test หรือ Integration Test? แล้วการทดสอบ <code>POST /api/auth/register</code> ล่ะ? ต่างกันตรงไหน?</p>
+  </div>
+
+  <div class="success-card">
+    <h4>✅ Integration Testing เสร็จแล้ว</h4>
+    <p>ทดสอบ API endpoints และ database flows ขั้นต่อไป Lab 06 จะเรียน E2E Testing ด้วย Playwright เพื่อทดสอบจากมุมมองผู้ใช้</p>
+  </div>
+
+  <div style="margin-top:32px; display:flex; gap:12px; justify-content:space-between;">
+    <a href="lab-04-component.html" class="btn btn-secondary">← Lab 04: Component Testing</a>
+    <a href="lab-06-e2e.html" class="btn btn-primary">Lab 06: E2E Testing →</a>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+// vitest.config.js
+import { defineConfig } from "vitest/config";
+import vue from "@vitejs/plugin-vue";
+var vitest_config_default = defineConfig({
+  plugins: [vue()],
+  test: {
+    globals: true,
+    environment: "happy-dom",
+    include: ["tests/**/*.test.js"],
+    exclude: ["tests/e2e/**", "tests/performance/**"],
+    coverage: {
+      provider: "v8",
+      include: ["server/**/*.js", "src/**/*.{js,vue}"]
+    }
+  }
+});
+export {
+  vitest_config_default as default
+};
+//# sourceMappingURL=data:application/json;base64,ewogICJ2ZXJzaW9uIjogMywKICAic291cmNlcyI6IFsidml0ZXN0LmNvbmZpZy5qcyJdLAogICJzb3VyY2VSb290IjogImZpbGU6Ly8vc2Vzc2lvbnMvYm9sZC1iZWF1dGlmdWwtY29yaS9tbnQvV0VCLVRFU1RJTkcvZnVsbHN0YWNrLXRlc3Qtd29ya3Nob3AvIiwKICAic291cmNlc0NvbnRlbnQiOiBbImNvbnN0IF9fdml0ZV9pbmplY3RlZF9vcmlnaW5hbF9kaXJuYW1lID0gXCIvc2Vzc2lvbnMvYm9sZC1iZWF1dGlmdWwtY29yaS9tbnQvV0VCLVRFU1RJTkcvZnVsbHN0YWNrLXRlc3Qtd29ya3Nob3BcIjtjb25zdCBfX3ZpdGVfaW5qZWN0ZWRfb3JpZ2luYWxfZmlsZW5hbWUgPSBcIi9zZXNzaW9ucy9ib2xkLWJlYXV0aWZ1bC1jb3JpL21udC9XRUItVEVTVElORy9mdWxsc3RhY2stdGVzdC13b3Jrc2hvcC92aXRlc3QuY29uZmlnLmpzXCI7Y29uc3QgX192aXRlX2luamVjdGVkX29yaWdpbmFsX2ltcG9ydF9tZXRhX3VybCA9IFwiZmlsZTovLy9zZXNzaW9ucy9ib2xkLWJlYXV0aWZ1bC1jb3JpL21udC9XRUItVEVTVElORy9mdWxsc3RhY2stdGVzdC13b3Jrc2hvcC92aXRlc3QuY29uZmlnLmpzXCI7aW1wb3J0IHsgZGVmaW5lQ29uZmlnIH0gZnJvbSAndml0ZXN0L2NvbmZpZydcbmltcG9ydCB2dWUgZnJvbSAnQHZpdGVqcy9wbHVnaW4tdnVlJ1xuXG5leHBvcnQgZGVmYXVsdCBkZWZpbmVDb25maWcoe1xuICBwbHVnaW5zOiBbdnVlKCldLFxuICB0ZXN0OiB7XG4gICAgZ2xvYmFsczogdHJ1ZSxcbiAgICBlbnZpcm9ubWVudDogJ2hhcHB5LWRvbScsXG4gICAgaW5jbHVkZTogWyd0ZXN0cy8qKi8qLnRlc3QuanMnXSxcbiAgICBleGNsdWRlOiBbJ3Rlc3RzL2UyZS8qKicsICd0ZXN0cy9wZXJmb3JtYW5jZS8qKiddLFxuICAgIGNvdmVyYWdlOiB7XG4gICAgICBwcm92aWRlcjogJ3Y4JyxcbiAgICAgIGluY2x1ZGU6IFsnc2VydmVyLyoqLyouanMnLCAnc3JjLyoqLyoue2pzLHZ1ZX0nXVxuICAgIH1cbiAgfVxufSlcbiJdLAogICJtYXBwaW5ncyI6ICI7QUFBcVksU0FBUyxvQkFBb0I7QUFDbGEsT0FBTyxTQUFTO0FBRWhCLElBQU8sd0JBQVEsYUFBYTtBQUFBLEVBQzFCLFNBQVMsQ0FBQyxJQUFJLENBQUM7QUFBQSxFQUNmLE1BQU07QUFBQSxJQUNKLFNBQVM7QUFBQSxJQUNULGFBQWE7QUFBQSxJQUNiLFNBQVMsQ0FBQyxvQkFBb0I7QUFBQSxJQUM5QixTQUFTLENBQUMsZ0JBQWdCLHNCQUFzQjtBQUFBLElBQ2hELFVBQVU7QUFBQSxNQUNSLFVBQVU7QUFBQSxNQUNWLFNBQVMsQ0FBQyxrQkFBa0IsbUJBQW1CO0FBQUEsSUFDakQ7QUFBQSxFQUNGO0FBQ0YsQ0FBQzsiLAogICJuYW1lcyI6IFtdCn0K

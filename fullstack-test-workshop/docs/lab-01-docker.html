@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 01: Docker Build & Run | Fullstack Test Workshop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle Sidebar">☰</button>
+    <div class="header-title">🧪 <span>Fullstack Test Workshop</span></div>
+  </div>
+  <div class="header-right">
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 <span class="label">Dark</span></button>
+  </div>
+</header>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section"><div class="sidebar-section-title">🧪 Fullstack Test Workshop</div></div>
+  <a href="index.html" class="sidebar-link"><span class="icon">🏠</span> หน้าหลัก</a>
+  <a href="lab-01-docker.html" class="sidebar-link active"><span class="num">01</span> Docker Build & Run</a>
+  <a href="lab-02-explore.html" class="sidebar-link"><span class="num">02</span> Explore the App</a>
+  <a href="lab-03-unit.html" class="sidebar-link"><span class="num">03</span> Unit Testing</a>
+  <a href="lab-04-component.html" class="sidebar-link"><span class="num">04</span> Component Testing</a>
+  <a href="lab-05-integration.html" class="sidebar-link"><span class="num">05</span> Integration Testing</a>
+  <a href="lab-06-e2e.html" class="sidebar-link"><span class="num">06</span> E2E Testing</a>
+  <a href="lab-07-strategies.html" class="sidebar-link"><span class="num">07</span> Testing Strategies</a>
+  <a href="lab-08-performance.html" class="sidebar-link"><span class="num">08</span> Performance Testing</a>
+  <a href="lab-09-exercises.html" class="sidebar-link"><span class="num">09</span> แบบฝึกหัด</a>
+  <a href="lab-10-tdd.html" class="sidebar-link"><span class="num">10</span> TDD</a>
+</nav>
+
+<main class="main-content">
+  <h1>Lab 01: Docker Build & Run</h1>
+
+  <h2>Docker คืออะไร?</h2>
+  <p>Docker คือเครื่องมือที่ช่วยให้คุณจัดเก็บแอปพลิเคชันและ dependencies ทั้งหมด (Node.js, npm packages, etc.) ไว้ในหนึ่งพื้นที่ที่เรียกว่า "container" ทำให้ app ทำงานได้เหมือนกันบนเครื่องใดก็ได้ ไม่ว่าจะ Windows, Mac หรือ Linux</p>
+
+  <div class="info-card">
+    <h4>ทำไมเริ่มจาก Docker?</h4>
+    <p>ด้วยการใช้ Docker ทุกคนจะได้ environment เดียวกัน ไม่ต้อง install Node.js, npm หรือ dependencies ต่างๆ ด้วยตัวเอง ตั้งแต่เริ่มต้น ทุกอย่างก็พร้อมแล้ว!</p>
+  </div>
+
+  <h2>Dockerfile - โครงสร้าง</h2>
+  <p>Dockerfile คือไฟล์ที่บอก Docker ว่าจะสร้าง image อย่างไร มีหลาย stages สำหรับ build image และ run tests</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">Dockerfile</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-dockerfile"># Stage 1: Base - Install dependencies
+FROM node:20-alpine AS base
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+
+# Stage 2: Build - Frontend build
+FROM base AS build
+COPY . .
+RUN npm run build
+
+# Stage 3: Production - Serve app
+FROM base AS production
+COPY --from=build /app/dist ./dist
+COPY server ./server
+EXPOSE 3000
+CMD ["npm", "run", "server"]
+
+# Stage 4: Test Unit
+FROM base AS test-unit
+COPY . .
+CMD ["npm", "run", "test:unit"]
+
+# Stage 5: Test Integration
+FROM base AS test-integration
+COPY . .
+CMD ["npm", "run", "test:integration"]
+
+# Stage 6: Test E2E
+FROM base AS test-e2e
+COPY . .
+CMD ["npm", "run", "test:e2e"]</code></pre>
+  </div>
+
+  <h2>docker-compose.yml - Services</h2>
+  <p>ไฟล์ docker-compose.yml กำหนด services ต่างๆ ที่ Docker จะรัน</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">docker-compose.yml (snippet)</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-yaml">version: '3.8'
+services:
+  app:
+    build:
+      context: .
+      target: production
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+
+  test-unit:
+    build:
+      context: .
+      target: test-unit
+    command: npm run test:unit
+
+  test-integration:
+    build:
+      context: .
+      target: test-integration
+    command: npm run test:integration
+
+  test-e2e:
+    build:
+      context: .
+      target: test-e2e
+    command: npm run test:e2e</code></pre>
+  </div>
+
+  <h2>Step 1: Build Docker Image</h2>
+  <p>ขั้นแรก สร้าง Docker image โดยการรัน build command</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash">docker-compose build app</code></pre>
+  </div>
+
+  <p>Docker จะ:</p>
+  <ul>
+    <li>ดาวน์โหลด Node 20 image</li>
+    <li>Copy package.json และติดตั้ง npm dependencies</li>
+    <li>Copy source code ทั้งหมด</li>
+    <li>สร้าง Docker image เสร็จสิ้น</li>
+  </ul>
+
+  <h2>Step 2: Run the App</h2>
+  <p>รัน Docker container ของแอป E-Commerce</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash">docker-compose up app</code></pre>
+  </div>
+
+  <p>Output จะเป็นแบบนี้:</p>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash output</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash">app_1  | Server running on http://localhost:3000
+app_1  | Frontend ready at http://localhost:3000
+app_1  | Database initialized</code></pre>
+  </div>
+
+  <h2>Step 3: Open http://localhost:3000</h2>
+  <p>เปิด browser และไปที่ http://localhost:3000 คุณจะเห็นแอป E-Commerce</p>
+
+  <ul>
+    <li>🏠 Products tab - ดูรายการสินค้า</li>
+    <li>🛒 Cart tab - ตะกร้าสินค้า</li>
+    <li>📋 Orders tab - ประวัติสั่งซื้อ</li>
+    <li>👤 Auth tab - ลงทะเบียนและเข้าสู่ระบบ</li>
+  </ul>
+
+  <h2>Step 4: Run Tests</h2>
+  <p>สามารถรัน tests ทั้งหมดโดยใช้ docker-compose run</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># รัน Unit tests
+docker-compose run test-unit
+
+# รัน Integration tests
+docker-compose run test-integration
+
+# รัน E2E tests
+docker-compose run test-e2e
+
+# รันทดสอบทั้งหมด
+docker-compose run test-unit && \
+  docker-compose run test-integration && \
+  docker-compose run test-e2e</code></pre>
+  </div>
+
+  <div class="warning-card">
+    <h4>ข้อสังเกต</h4>
+    <p>ถ้า E2E tests ล้มเหลว อาจเป็นเพราะ Playwright ต้องติดตั้ง browsers ตัวแรก รันคำสั่ง <code>docker-compose run test-e2e -- --install</code></p>
+  </div>
+
+  <h2>Docker Commands ที่มักใช้บ่อย</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Command</th>
+        <th>คำอธิบาย</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>docker-compose build app</td>
+        <td>สร้าง Docker image</td>
+      </tr>
+      <tr>
+        <td>docker-compose up app</td>
+        <td>รัน app container</td>
+      </tr>
+      <tr>
+        <td>docker-compose down</td>
+        <td>หยุด containers ทั้งหมด</td>
+      </tr>
+      <tr>
+        <td>docker-compose run test-unit</td>
+        <td>รัน Unit tests</td>
+      </tr>
+      <tr>
+        <td>docker-compose logs app</td>
+        <td>ดู logs ของ app</td>
+      </tr>
+      <tr>
+        <td>docker-compose ps</td>
+        <td>ดูลิสต์ containers ที่กำลังรัน</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>🎯 ลองทำ</h2>
+
+  <div class="info-card">
+    <h4>โจทย์ 1: ดู Container Status</h4>
+    <p>รันคำสั่งนี้แล้วสังเกต output:</p>
+  </div>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># ดูว่ามี containers อะไรรันอยู่บ้าง
+docker-compose ps
+
+# ดูขนาด Docker images ที่สร้าง
+docker images | grep fullstack</code></pre>
+  </div>
+  <p><strong>คำถาม:</strong> Image ที่ build ได้มีขนาดประมาณเท่าไร? ทำไมใช้ <code>node:20-alpine</code> แทน <code>node:20</code>?</p>
+
+  <div class="info-card">
+    <h4>โจทย์ 2: ทดลอง Build เฉพาะ Stage</h4>
+    <p>Docker multi-stage build ช่วยให้เรา build เฉพาะ stage ที่ต้องการได้:</p>
+  </div>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># build เฉพาะ stage "base" (ติดตั้ง dependencies เท่านั้น)
+docker build --target base -t workshop-base .
+
+# build เฉพาะ stage "production"
+docker build --target production -t workshop-prod .</code></pre>
+  </div>
+  <p><strong>คำถาม:</strong> <code>--target base</code> กับ <code>--target production</code> ได้ image ขนาดต่างกันไหม? เพราะอะไร?</p>
+
+  <div class="success-card">
+    <h4>✅ เสร็จแล้ว!</h4>
+    <p>คุณได้สร้าง Docker image และรัน app แล้ว ขั้นต่อไป ไปดูเนื้อหา Lab 02 เพื่อสำรวจแอป E-Commerce</p>
+  </div>
+
+  <div style="margin-top:32px; display:flex; gap:12px; justify-content:space-between;">
+    <a href="index.html" class="btn btn-secondary">← Back to Home</a>
+    <a href="lab-02-explore.html" class="btn btn-primary">Lab 02: Explore the App →</a>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

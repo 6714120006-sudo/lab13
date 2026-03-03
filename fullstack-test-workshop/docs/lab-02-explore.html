@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 02: Explore the App | Fullstack Test Workshop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle Sidebar">☰</button>
+    <div class="header-title">🧪 <span>Fullstack Test Workshop</span></div>
+  </div>
+  <div class="header-right">
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 <span class="label">Dark</span></button>
+  </div>
+</header>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section"><div class="sidebar-section-title">🧪 Fullstack Test Workshop</div></div>
+  <a href="index.html" class="sidebar-link"><span class="icon">🏠</span> หน้าหลัก</a>
+  <a href="lab-01-docker.html" class="sidebar-link"><span class="num">01</span> Docker Build & Run</a>
+  <a href="lab-02-explore.html" class="sidebar-link active"><span class="num">02</span> Explore the App</a>
+  <a href="lab-03-unit.html" class="sidebar-link"><span class="num">03</span> Unit Testing</a>
+  <a href="lab-04-component.html" class="sidebar-link"><span class="num">04</span> Component Testing</a>
+  <a href="lab-05-integration.html" class="sidebar-link"><span class="num">05</span> Integration Testing</a>
+  <a href="lab-06-e2e.html" class="sidebar-link"><span class="num">06</span> E2E Testing</a>
+  <a href="lab-07-strategies.html" class="sidebar-link"><span class="num">07</span> Testing Strategies</a>
+  <a href="lab-08-performance.html" class="sidebar-link"><span class="num">08</span> Performance Testing</a>
+  <a href="lab-09-exercises.html" class="sidebar-link"><span class="num">09</span> แบบฝึกหัด</a>
+  <a href="lab-10-tdd.html" class="sidebar-link"><span class="num">10</span> TDD</a>
+</nav>
+
+<main class="main-content">
+  <h1>Lab 02: Explore the App</h1>
+
+  <h2>เปิด http://localhost:3000</h2>
+  <p>แอป E-Commerce ของเราทำงานอยู่ที่ http://localhost:3000 ลองสำรวจฟีเจอร์ต่างๆ:</p>
+
+  <h2>Products Tab (🏠 สินค้า)</h2>
+  <p>ดูรายการสินค้าทั้งหมด 5 ชิ้น ลองค้นหา เพิ่มลงตะกร้า</p>
+  <ul>
+    <li>🔍 ค้นหาสินค้าตามชื่อ</li>
+    <li>💲 ดูราคา (500 - 2500 บาท)</li>
+    <li>📦 ดูสต็อก</li>
+    <li>➕ เพิ่มลงตะกร้า</li>
+  </ul>
+
+  <h2>Auth Tab (👤 ลงทะเบียน/เข้าสู่ระบบ)</h2>
+  <p>ทดลองลงทะเบียนบัญชีใหม่ และเข้าสู่ระบบ</p>
+  <div class="info-card">
+    <h4>ลองสมัครสมาชิก</h4>
+    <p>Name: "Test User" | Email: "test@test.com" | Password: "123456"</p>
+  </div>
+
+  <h2>Cart Tab (🛒 ตะกร้า)</h2>
+  <p>บริหารจัดการสินค้า ลองใช้คูปอง ดูราคารวม</p>
+  <ul>
+    <li>➕ เพิ่มสินค้า</li>
+    <li>➖ ลดจำนวน</li>
+    <li>🗑️ ลบสินค้า</li>
+    <li>💳 ใช้คูปอง: SAVE10 (ลด 10%) หรือ SAVE20 (ลด 20%)</li>
+    <li>💰 ดูราคารวม</li>
+  </ul>
+
+  <h2>Orders Tab (📋 การสั่งซื้อ)</h2>
+  <p>ชำระเงิน ดูประวัติการสั่งซื้อ ติดตามสถานะ</p>
+  <ul>
+    <li>✅ สั่งซื้อ (checkout)</li>
+    <li>📦 สร้าง Order ID: ORD-XXXXX</li>
+    <li>📊 ติดตามสถานะ</li>
+  </ul>
+
+  <h2>Backend API Endpoints</h2>
+  <p>แอปใช้ API endpoints ต่อไปนี้:</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Method</th>
+        <th>Endpoint</th>
+        <th>คำอธิบาย</th>
+        <th>Auth</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>GET</td>
+        <td>/api/products</td>
+        <td>ดูรายการสินค้า (search, pagination)</td>
+        <td>ไม่ต้อง</td>
+      </tr>
+      <tr>
+        <td>POST</td>
+        <td>/api/auth/register</td>
+        <td>ลงทะเบียน</td>
+        <td>ไม่ต้อง</td>
+      </tr>
+      <tr>
+        <td>POST</td>
+        <td>/api/auth/login</td>
+        <td>เข้าสู่ระบบ</td>
+        <td>ไม่ต้อง</td>
+      </tr>
+      <tr>
+        <td>GET</td>
+        <td>/api/auth/me</td>
+        <td>ดูข้อมูลผู้ใช้ปัจจุบัน</td>
+        <td>ต้อง Token</td>
+      </tr>
+      <tr>
+        <td>GET</td>
+        <td>/api/cart</td>
+        <td>ดูตะกร้า</td>
+        <td>ต้อง Token</td>
+      </tr>
+      <tr>
+        <td>POST</td>
+        <td>/api/cart/add</td>
+        <td>เพิ่มสินค้า</td>
+        <td>ต้อง Token</td>
+      </tr>
+      <tr>
+        <td>POST</td>
+        <td>/api/orders/checkout</td>
+        <td>ชำระเงิน</td>
+        <td>ต้อง Token</td>
+      </tr>
+      <tr>
+        <td>GET</td>
+        <td>/api/orders</td>
+        <td>ดูประวัติ</td>
+        <td>ต้อง Token</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Try with curl</h2>
+  <p>ลองเรียก API ด้วย curl:</p>
+
+  <h3>1. ดูรายการสินค้า</h3>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash">curl http://localhost:3000/api/products</code></pre>
+  </div>
+
+  <h3>2. ลงทะเบียน</h3>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash">curl -X POST http://localhost:3000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Test User","email":"test@test.com","password":"123456"}'</code></pre>
+  </div>
+
+  <h3>3. เข้าสู่ระบบ</h3>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash">curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@test.com","password":"123456"}'</code></pre>
+  </div>
+
+  <h3>4. ดูข้อมูลผู้ใช้ (ต้องมี Token)</h3>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># แทน TOKEN ด้วย token จากการ login
+curl http://localhost:3000/api/auth/me \
+  -H "Authorization: Bearer TOKEN"</code></pre>
+  </div>
+
+  <h2>Project Structure</h2>
+  <p>โครงสร้างโปรเจกต์:</p>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">text</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-text">fullstack-test-workshop/
+├── src/                       # Frontend Vue components
+│   ├── App.vue                # Main component (tabs)
+│   ├── composables/           # Vue composables
+│   │   ├── useAuth.js         # Auth logic
+│   │   ├── useCart.js         # Cart logic
+│   │   └── useProducts.js     # Products fetch
+│   └── main.js                # Entry point
+├── server/                    # Backend Express
+│   ├── index.js               # Server entry
+│   ├── routes/                # API routes
+│   │   ├── auth.js
+│   │   ├── products.js
+│   │   ├── cart.js
+│   │   └── orders.js
+│   └── utils/
+│       ├── validators.js      # Email, password, etc.
+│       └── helpers.js         # generateToken, hashPassword, etc.
+├── tests/                     # Test files
+│   ├── unit/                  # Unit tests
+│   ├── component/             # Component tests
+│   ├── integration/           # Integration tests
+│   └── e2e/                   # E2E tests
+├── Dockerfile
+├── docker-compose.yml
+└── package.json</code></pre>
+  </div>
+
+  <h2>🎯 ลองทำ</h2>
+
+  <div class="info-card">
+    <h4>โจทย์ 1: ทดสอบ API ด้วย curl</h4>
+    <p>ลองเรียก API แล้วตอบคำถาม:</p>
+  </div>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># ลองเรียก endpoint ที่ไม่มีอยู่จริง
+curl -s http://localhost:3000/api/nonexistent
+
+# ลอง login ด้วยข้อมูลผิด
+curl -s -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"wrong@test.com","password":"wrong"}'</code></pre>
+  </div>
+  <p><strong>คำถาม:</strong> ได้ HTTP status code อะไร? response body บอกอะไร?</p>
+
+  <div class="info-card">
+    <h4>โจทย์ 2: ลอง Flow ทั้งหมดด้วย curl</h4>
+    <p>ทำตามลำดับ: Register → Login → เอา token ไปใช้ → เพิ่มสินค้าลงตะกร้า → ดูตะกร้า</p>
+  </div>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># 1. Register
+curl -s -X POST http://localhost:3000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Workshop User","email":"workshop@test.com","password":"123456"}'
+
+# 2. Login แล้วจด token ที่ได้
+curl -s -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"workshop@test.com","password":"123456"}'
+
+# 3. เพิ่มสินค้าลงตะกร้า (แทน TOKEN ด้วย token จริง)
+curl -s -X POST http://localhost:3000/api/cart \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer TOKEN" \
+  -d '{"productId":1,"quantity":2}'
+
+# 4. ดูตะกร้า
+curl -s http://localhost:3000/api/cart \
+  -H "Authorization: Bearer TOKEN"</code></pre>
+  </div>
+  <p><strong>คำถาม:</strong> ตะกร้ามีสินค้าอะไร? ราคารวมเท่าไร? ถ้าเพิ่มสินค้า id ที่ไม่มีอยู่จะเกิดอะไร?</p>
+
+  <div class="info-card">
+    <h4>💡 ทำความเข้าใจแอปก่อน</h4>
+    <p>สำรวจแอป E-Commerce เพื่อเข้าใจฟีเจอร์ API endpoints และโครงสร้าง ครั้งต่อไปเมื่อเขียน tests จะง่ายและเข้าใจได้ดีขึ้น</p>
+  </div>
+
+  <div style="margin-top:32px; display:flex; gap:12px; justify-content:space-between;">
+    <a href="lab-01-docker.html" class="btn btn-secondary">← Lab 01: Docker Build & Run</a>
+    <a href="lab-03-unit.html" class="btn btn-primary">Lab 03: Unit Testing →</a>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

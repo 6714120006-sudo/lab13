@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 06: E2E Testing | Fullstack Test Workshop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle Sidebar">☰</button>
+    <div class="header-title">🧪 <span>Fullstack Test Workshop</span></div>
+  </div>
+  <div class="header-right">
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 <span class="label">Dark</span></button>
+  </div>
+</header>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section"><div class="sidebar-section-title">🧪 Fullstack Test Workshop</div></div>
+  <a href="index.html" class="sidebar-link"><span class="icon">🏠</span> หน้าหลัก</a>
+  <a href="lab-01-docker.html" class="sidebar-link"><span class="num">01</span> Docker Build & Run</a>
+  <a href="lab-02-explore.html" class="sidebar-link"><span class="num">02</span> Explore the App</a>
+  <a href="lab-03-unit.html" class="sidebar-link"><span class="num">03</span> Unit Testing</a>
+  <a href="lab-04-component.html" class="sidebar-link"><span class="num">04</span> Component Testing</a>
+  <a href="lab-05-integration.html" class="sidebar-link"><span class="num">05</span> Integration Testing</a>
+  <a href="lab-06-e2e.html" class="sidebar-link active"><span class="num">06</span> E2E Testing</a>
+  <a href="lab-07-strategies.html" class="sidebar-link"><span class="num">07</span> Testing Strategies</a>
+  <a href="lab-08-performance.html" class="sidebar-link"><span class="num">08</span> Performance Testing</a>
+  <a href="lab-09-exercises.html" class="sidebar-link"><span class="num">09</span> แบบฝึกหัด</a>
+  <a href="lab-10-tdd.html" class="sidebar-link"><span class="num">10</span> TDD</a>
+</nav>
+
+<main class="main-content">
+  <h1>Lab 06: E2E Testing (Playwright)</h1>
+
+  <h2>E2E Testing คืออะไร?</h2>
+  <p>End-to-End (E2E) Testing คือการทดสอบแอปจากมุมมองผู้ใช้งานจริง โดยจำลองการกระทำของผู้ใช้ เช่น คลิกปุ่ม กรอกข้อมูล และตรวจสอบว่าผลลัพธ์ถูกต้อง E2E tests ใช้ Playwright ซึ่งเป็น tool ที่ควบคุมเบราว์เซอร์ได้</p>
+
+  <div class="info-card">
+    <h4>Playwright</h4>
+    <p>Playwright คือเครื่องมือ automation ที่ช่วยควบคุมเบราว์เซอร์ (Chrome, Firefox, Safari) เพื่อทดสอบแอปเหมือนผู้ใช้งานจริง รองรับ cross-browser testing</p>
+  </div>
+
+  <h2>Playwright Setup</h2>
+  <p>ตั้งค่า Playwright สำหรับ tests:</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">playwright.config.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { defineConfig, devices } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './tests/e2e',
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 2 : 0,
+  workers: process.env.CI ? 1 : undefined,
+  reporter: 'html',
+  use: {
+    baseURL: 'http://localhost:3000',
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+  },
+  webServer: {
+    command: 'npm run server',
+    url: 'http://localhost:3000',
+    reuseExistingServer: !process.env.CI,
+  },
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'] },
+    },
+  ],
+});</code></pre>
+  </div>
+
+  <h2>E2E Test: User Registration Flow</h2>
+  <p>ทดสอบการลงทะเบียนผู้ใช้ใหม่</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/e2e/auth.spec.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { test, expect } from '@playwright/test';
+
+test.describe('User Registration', () => {
+  test('should register new user successfully', async ({ page }) => {
+    await page.goto('/');
+
+    // Click Auth tab
+    await page.click('button:has-text("Auth")');
+
+    // Fill registration form
+    await page.fill('input[name="name"]', 'Test User');
+    await page.fill('input[name="email"]', 'testuser@test.com');
+    await page.fill('input[name="password"]', 'password123');
+
+    // Click register button
+    await page.click('button:has-text("Register")');
+
+    // Wait for success message
+    await expect(page).toHaveURL('/');
+    await expect(page.locator('text=Registration successful')).toBeVisible();
+  });
+
+  test('should show error for invalid email', async ({ page }) => {
+    await page.goto('/');
+    await page.click('button:has-text("Auth")');
+
+    await page.fill('input[name="email"]', 'invalid-email');
+    await page.fill('input[name="password"]', 'password123');
+    await page.click('button:has-text("Register")');
+
+    await expect(page.locator('text=Invalid email')).toBeVisible();
+  });
+});</code></pre>
+  </div>
+
+  <h2>E2E Test: Login & Shopping Flow</h2>
+  <p>ทดสอบการเข้าสู่ระบบและซื้อสินค้า</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/e2e/shopping.spec.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { test, expect } from '@playwright/test';
+
+test.describe('Shopping Flow', () => {
+  test.beforeEach(async ({ page }) => {
+    // Navigate to app
+    await page.goto('/');
+
+    // Register if needed
+    await page.click('button:has-text("Auth")');
+    await page.fill('input[name="email"]', 'shopper@test.com');
+    await page.fill('input[name="password"]', 'password123');
+    await page.click('button:has-text("Login")');
+  });
+
+  test('should add product to cart', async ({ page }) => {
+    // Go to Products tab
+    await page.click('button:has-text("Products")');
+
+    // Click add to cart on first product
+    await page.click('button:has-text("Add to Cart")');
+
+    // Go to Cart tab
+    await page.click('button:has-text("Cart")');
+
+    // Verify item in cart
+    await expect(page.locator('text=1 items')).toBeVisible();
+  });
+
+  test('should apply coupon code', async ({ page }) => {
+    // Add product
+    await page.click('button:has-text("Products")');
+    await page.click('button:has-text("Add to Cart")');
+
+    // Go to cart
+    await page.click('button:has-text("Cart")');
+
+    // Apply coupon
+    await page.fill('input[placeholder="Coupon Code"]', 'SAVE10');
+    await page.click('button:has-text("Apply")');
+
+    // Verify discount applied
+    const totalText = await page.locator('.total-price').textContent();
+    expect(totalText).toContain('฿');
+  });
+
+  test('should complete checkout', async ({ page }) => {
+    // Add product and go to cart
+    await page.click('button:has-text("Products")');
+    await page.click('button:has-text("Add to Cart")');
+    await page.click('button:has-text("Cart")');
+
+    // Click checkout
+    await page.click('button:has-text("Checkout")');
+
+    // Wait for order confirmation
+    await expect(page.locator('text=Order confirmed')).toBeVisible();
+
+    // Verify order ID format
+    const orderId = await page.locator('.order-id').textContent();
+    expect(orderId).toMatch(/ORD-\d{5}/);
+  });
+});</code></pre>
+  </div>
+
+  <h2>E2E Test: Search Functionality</h2>
+  <p>ทดสอบการค้นหาสินค้า</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/e2e/search.spec.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { test, expect } from '@playwright/test';
+
+test.describe('Product Search', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+  });
+
+  test('should filter products by search', async ({ page }) => {
+    // Type in search box
+    await page.fill('input[placeholder="Search"]', 'Laptop');
+
+    // Wait for results to update
+    await page.waitForTimeout(500);
+
+    // Verify search results
+    const productCount = await page.locator('.product-card').count();
+    expect(productCount).toBeGreaterThan(0);
+  });
+
+  test('should show no results for non-existent product', async ({ page }) => {
+    await page.fill('input[placeholder="Search"]', 'NonExistentProduct123');
+    await page.waitForTimeout(500);
+
+    await expect(page.locator('text=No products found')).toBeVisible();
+  });
+
+  test('should clear search results', async ({ page }) => {
+    // Search
+    await page.fill('input[placeholder="Search"]', 'Laptop');
+    await page.waitForTimeout(300);
+
+    // Clear search
+    await page.fill('input[placeholder="Search"]', '');
+    await page.waitForTimeout(300);
+
+    // Should show all products again
+    const allProducts = await page.locator('.product-card').count();
+    expect(allProducts).toBe(5); // Total 5 products
+  });
+});</code></pre>
+  </div>
+
+  <h2>Run E2E Tests</h2>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># รัน E2E tests ทั้งหมด
+docker-compose run test-e2e</code></pre>
+  </div>
+
+  <h2>🔎 รันเฉพาะไฟล์ / เฉพาะ test</h2>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># รันเฉพาะไฟล์ shop.spec.js
+docker-compose run test-e2e npx playwright test tests/e2e/shop.spec.js --project=chromium
+
+# รันเฉพาะ test ที่ชื่อมี "register" (grep ชื่อ test)
+docker-compose run test-e2e npx playwright test --grep "register" --project=chromium</code></pre>
+  </div>
+
+  <div class="info-card">
+    <h4>💡 Debug E2E Tests (ต้องมี Node.js ในเครื่อง)</h4>
+    <p>ถ้ารันนอก Docker สามารถดู browser ทำงานได้:</p>
+    <pre style="margin:8px 0 0;"><code># headed mode — เห็น browser เปิดและทำงาน
+npx playwright test --headed
+
+# debug mode — เปิด Playwright Inspector ให้ดูทีละ step
+npx playwright test --debug
+
+# ดู test report เป็น HTML
+npx playwright test --reporter=html && npx playwright show-report</code></pre>
+  </div>
+
+  <h2>🎯 ลองทำ</h2>
+
+  <div class="info-card">
+    <h4>โจทย์ 1: อ่าน Test แล้วตอบ</h4>
+    <p>เปิดไฟล์ <code>tests/e2e/shop.spec.js</code> แล้วตอบ:</p>
+    <p>• <code>page.waitForResponse()</code> ใช้ทำอะไร? ทำไมไม่ใช้แค่ <code>page.waitForTimeout(3000)</code>?</p>
+    <p>• <code>beforeEach</code> ทำอะไรก่อนรัน test แต่ละตัว? ทำไมต้องล้าง localStorage?</p>
+  </div>
+
+  <div class="info-card">
+    <h4>โจทย์ 2: E2E vs Integration</h4>
+    <p><strong>คำถาม:</strong> ทั้ง Integration Test (Lab 05) และ E2E Test (Lab นี้) ต่างก็ทดสอบ "register → login" ได้ แล้วต่างกันตรงไหน? ข้อดีข้อเสียของแต่ละแบบคืออะไร?</p>
+  </div>
+
+  <div class="info-card">
+    <h4>โจทย์ 3: Challenge — เขียน E2E Test เพิ่ม</h4>
+    <p>ลองเพิ่ม test case ใน <code>shop.spec.js</code> ที่ทดสอบว่า "user ที่ไม่ได้ login กดปุ่ม Add to Cart แล้วเห็นข้อความ error":</p>
+    <pre style="margin:8px 0 0;"><code>test('should show error when adding to cart without login', async ({ page }) => {
+  // TODO: กดปุ่ม Add to Cart โดยไม่ login
+  // ตรวจว่าเห็นข้อความ "Please login first"
+});</code></pre>
+  </div>
+
+  <div class="success-card">
+    <h4>✅ E2E Testing เสร็จแล้ว</h4>
+    <p>ทดสอบแอปจากมุมมองผู้ใช้ด้วย Playwright ขั้นต่อไป Lab 07 จะเรียน Testing Strategies (Mock, Stub, Spy, Fixture, Snapshot)</p>
+  </div>
+
+  <div style="margin-top:32px; display:flex; gap:12px; justify-content:space-between;">
+    <a href="lab-05-integration.html" class="btn btn-secondary">← Lab 05: Integration Testing</a>
+    <a href="lab-07-strategies.html" class="btn btn-primary">Lab 07: Testing Strategies →</a>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

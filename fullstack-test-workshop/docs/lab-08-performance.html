@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 08 - Performance Testing | Fullstack Test Workshop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle Sidebar">☰</button>
+    <div class="header-title">🧪 <span>Fullstack Test Workshop</span></div>
+  </div>
+  <div class="header-right">
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 <span class="label">Dark</span></button>
+  </div>
+</header>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section"><div class="sidebar-section-title">🧪 Fullstack Test Workshop</div></div>
+  <a href="index.html" class="sidebar-link"><span class="icon">🏠</span> หน้าหลัก</a>
+  <a href="lab-01-docker.html" class="sidebar-link"><span class="num">01</span> Docker Build & Run</a>
+  <a href="lab-02-explore.html" class="sidebar-link"><span class="num">02</span> Explore the App</a>
+  <a href="lab-03-unit.html" class="sidebar-link"><span class="num">03</span> Unit Testing</a>
+  <a href="lab-04-component.html" class="sidebar-link"><span class="num">04</span> Component Testing</a>
+  <a href="lab-05-integration.html" class="sidebar-link"><span class="num">05</span> Integration Testing</a>
+  <a href="lab-06-e2e.html" class="sidebar-link"><span class="num">06</span> E2E Testing</a>
+  <a href="lab-07-strategies.html" class="sidebar-link"><span class="num">07</span> Testing Strategies</a>
+  <a href="lab-08-performance.html" class="sidebar-link active"><span class="num">08</span> Performance Testing</a>
+  <a href="lab-09-exercises.html" class="sidebar-link"><span class="num">09</span> แบบฝึกหัด</a>
+  <a href="lab-10-tdd.html" class="sidebar-link"><span class="num">10</span> TDD</a>
+</nav>
+
+<main class="main-content">
+
+  <h1>⚡ Lab 08 - Performance Testing</h1>
+
+  <h2>ทำไมต้อง Performance Test?</h2>
+  <p>
+    Performance Test ตรวจว่าระบบทำงานได้เร็วพอ
+    วัดว่า function ใช้เวลานานเท่าไร ทนต่อการใช้งาน concurrent ได้ไหม
+    API response time เป็นไปตามเกณฑ์ไหม
+  </p>
+
+  <div class="info-card">
+    <strong>ตรวจสอบ:</strong> Execution time, Response time, Throughput, Memory usage, Concurrency
+  </div>
+
+  <h2>⏱️ Benchmark Test - วัดเวลาทำงาน</h2>
+  <p>วัดว่าฟังก์ชันใช้เวลานานแค่ไหน:</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/performance/benchmark.test.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { test, expect } from 'vitest';
+
+function calculateFibonacci(n) {
+  if (n <= 1) return n;
+  return calculateFibonacci(n - 1) + calculateFibonacci(n - 2);
+}
+
+function calculateFibonacciOptimized(n) {
+  if (n <= 1) return n;
+  let a = 0, b = 1;
+  for (let i = 2; i <= n; i++) {
+    [a, b] = [b, a + b];
+  }
+  return b;
+}
+
+test('Fibonacci should calculate in acceptable time', () => {
+  const start = performance.now();
+
+  // Run function 100 times
+  for (let i = 0; i < 100; i++) {
+    calculateFibonacci(20);
+  }
+
+  const duration = performance.now() - start;
+  console.log(`Duration: ${duration.toFixed(2)}ms`);
+
+  // Must complete in < 500ms
+  expect(duration).toBeLessThan(500);
+});
+
+test('Optimized Fibonacci should be much faster', () => {
+  const start = performance.now();
+
+  for (let i = 0; i < 1000; i++) {
+    calculateFibonacciOptimized(100);
+  }
+
+  const duration = performance.now() - start;
+  console.log(`Optimized Duration: ${duration.toFixed(2)}ms`);
+
+  expect(duration).toBeLessThan(50);
+});</code></pre>
+  </div>
+
+  <h2>🌊 Load Test - ส่ง Request หลาย ๆ คร้ัง</h2>
+  <p>ทดสอบว่าเซิร์ฟเวอร์ทนต่อจำนวน request พร้อมกันได้ไหม:</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/performance/load.test.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { test, expect } from 'vitest';
+
+const API_URL = 'http://localhost:3000/api';
+
+async function fetchProduct(id) {
+  const response = await fetch(`${API_URL}/products/${id}`);
+  if (!response.ok) throw new Error('Failed to fetch');
+  return response.json();
+}
+
+test('Load test: 100 concurrent requests', async () => {
+  const start = performance.now();
+
+  // Create 100 concurrent requests
+  const requests = Array.from({ length: 100 }, (_, i) =>
+    fetchProduct(i + 1)
+  );
+
+  const results = await Promise.all(requests);
+  const duration = performance.now() - start;
+
+  // All requests should succeed
+  expect(results).toHaveLength(100);
+  results.forEach(product => {
+    expect(product).toHaveProperty('id');
+    expect(product).toHaveProperty('name');
+  });
+
+  // Should complete in reasonable time
+  console.log(`Loaded 100 products in ${duration.toFixed(2)}ms`);
+  expect(duration).toBeLessThan(5000);
+}, { timeout: 10000 });</code></pre>
+  </div>
+
+  <h2>⚡ Response Time Test - API Response</h2>
+  <p>ตรวจว่า API ตอบภายในเวลาที่กำหนด:</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/performance/response-time.test.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { test, expect } from 'vitest';
+
+const API_URL = 'http://localhost:3000/api';
+
+async function measureApiResponse(endpoint) {
+  const start = performance.now();
+  const response = await fetch(`${API_URL}${endpoint}`);
+  const duration = performance.now() - start;
+
+  return {
+    status: response.status,
+    duration,
+    data: await response.json()
+  };
+}
+
+test('GET /products should respond within 200ms', async () => {
+  const result = await measureApiResponse('/products');
+
+  expect(result.status).toBe(200);
+  expect(result.duration).toBeLessThan(200);
+  console.log(`Response time: ${result.duration.toFixed(2)}ms`);
+});
+
+test('GET /search should respond within 300ms', async () => {
+  const result = await measureApiResponse('/search?q=laptop');
+
+  expect(result.status).toBe(200);
+  expect(result.duration).toBeLessThan(300);
+  console.log(`Search response time: ${result.duration.toFixed(2)}ms`);
+});
+
+test('POST /checkout should respond within 500ms', async () => {
+  const start = performance.now();
+
+  const response = await fetch(`${API_URL}/checkout`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ items: [1, 2, 3] })
+  });
+
+  const duration = performance.now() - start;
+
+  expect(response.status).toBe(200);
+  expect(duration).toBeLessThan(500);
+  console.log(`Checkout response time: ${duration.toFixed(2)}ms`);
+});</code></pre>
+  </div>
+
+  <h2>🔄 Stress Test - ขีดจำกัดระบบ</h2>
+  <p>ทดสอบว่าระบบแตกหรือสามารถกู้คืนได้:</p>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">tests/performance/stress.test.js</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-javascript">import { test, expect } from 'vitest';
+
+const API_URL = 'http://localhost:3000/api';
+
+test('Stress test: 1000 sequential requests', async () => {
+  const results = { success: 0, failed: 0 };
+  const times = [];
+
+  for (let i = 0; i < 1000; i++) {
+    try {
+      const start = performance.now();
+      const response = await fetch(`${API_URL}/products`);
+      const duration = performance.now() - start;
+
+      if (response.ok) {
+        results.success++;
+        times.push(duration);
+      } else {
+        results.failed++;
+      }
+    } catch (error) {
+      results.failed++;
+    }
+  }
+
+  // Calculate statistics
+  const avgTime = times.reduce((a, b) => a + b, 0) / times.length;
+  const maxTime = Math.max(...times);
+  const minTime = Math.min(...times);
+
+  console.log(`Success: ${results.success}, Failed: ${results.failed}`);
+  console.log(`Avg: ${avgTime.toFixed(2)}ms, Min: ${minTime.toFixed(2)}ms, Max: ${maxTime.toFixed(2)}ms`);
+
+  // System should handle most requests successfully
+  expect(results.success).toBeGreaterThan(950);
+  expect(avgTime).toBeLessThan(200);
+}, { timeout: 30000 });</code></pre>
+  </div>
+
+  <h2>รัน Performance Tests</h2>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">Terminal</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># รัน Performance tests ทั้งหมด
+docker-compose run test-performance</code></pre>
+  </div>
+
+  <h2>🔎 รันเฉพาะไฟล์</h2>
+  <div class="code-block">
+    <div class="code-block-header">
+      <span class="filename">bash</span>
+      <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+    </div>
+    <pre><code class="language-bash"># รันเฉพาะ Benchmark tests (วัดเวลาทำงาน)
+docker-compose run test-performance npx vitest run tests/performance/benchmark.test.js
+
+# รันเฉพาะ Load tests (ทดสอบ concurrent requests)
+docker-compose run test-performance npx vitest run tests/performance/load-test.js</code></pre>
+  </div>
+
+  <div class="warning-card">
+    <strong>💡 หมายเหตุ:</strong> Performance tests มักใช้เวลานาน อาจต้องปรับ timeout ให้นานขึ้น
+  </div>
+
+  <h2>🎯 ลองทำ</h2>
+
+  <div class="info-card">
+    <h4>โจทย์ 1: เปรียบเทียบ Fibonacci</h4>
+    <p>ดู <code>tests/performance/benchmark.test.js</code> แล้วตอบ:</p>
+    <p>• <code>calculateFibonacci(20)</code> vs <code>calculateFibonacci(30)</code> เวลาต่างกันกี่เท่า?</p>
+    <p>• ทำไม optimized version เร็วกว่ามาก? (Hint: recursive vs iterative)</p>
+    <p>ลองเปลี่ยนค่าจาก 20 เป็น 30 แล้วรันดูว่า test ยังผ่านไหม:</p>
+    <pre style="margin:4px 0 0;"><code>docker-compose run test-performance npx vitest run tests/performance/benchmark.test.js</code></pre>
+  </div>
+
+  <div class="info-card">
+    <h4>โจทย์ 2: ตั้งเกณฑ์ที่เหมาะสม</h4>
+    <p><strong>คำถาม:</strong> test บอกว่า "must complete in &lt; 500ms" ค่า 500ms มาจากไหน? ถ้าเครื่องช้า test จะพังไหม? วิธีตั้งเกณฑ์ performance ที่ดีควรทำยังไง?</p>
+  </div>
+
+  <div class="info-card">
+    <h4>โจทย์ 3: Challenge — เขียน Benchmark เพิ่ม</h4>
+    <p>เขียน benchmark เปรียบเทียบ <code>Array.push()</code> กับ <code>Array.concat()</code> ว่าอันไหนเร็วกว่าเมื่อเพิ่ม 10,000 items:</p>
+    <pre style="margin:8px 0 0;"><code>test('push vs concat performance', () => {
+  // TODO: วัดเวลา push 10000 items
+  // TODO: วัดเวลา concat 10000 items
+  // TODO: เปรียบเทียบว่าอันไหนเร็วกว่า
+});</code></pre>
+  </div>
+
+  <div style="margin-top:32px; display:flex; gap:12px; justify-content:space-between;">
+    <a href="lab-07-strategies.html" class="btn btn-secondary">← Lab 07</a>
+    <a href="lab-09-exercises.html" class="btn btn-primary">Lab 09 →</a>
+  </div>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

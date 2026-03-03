@@ -1,0 +1,79 @@
+# ============================================
+# Fullstack Test Workshop — Docker Compose
+# ============================================
+# วิธีใช้:
+#   docker-compose up app               → เปิดแอป (http://localhost:3000)
+#   docker-compose run test-unit         → รัน Unit Tests
+#   docker-compose run test-component    → รัน Component Tests
+#   docker-compose run test-integration  → รัน Integration Tests
+#   docker-compose run test-strategies   → รัน Mock/Stub/Spy Tests
+#   docker-compose run test-performance  → รัน Performance Tests
+#   docker-compose run test-exercises    → รัน Exercise Tests
+#   docker-compose run test-tdd          → รัน TDD Tests
+#   docker-compose run test-all          → รัน All Vitest Tests
+#   docker-compose run test-e2e          → รัน E2E Tests (Playwright)
+
+services:
+  # === แอปเต็ม (Frontend + Backend) ===
+  app:
+    build:
+      context: .
+      target: production
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+
+  # === Unit Tests ===
+  test-unit:
+    build:
+      context: .
+      target: test-unit
+
+  # === Component Tests ===
+  test-component:
+    build:
+      context: .
+      target: test-component
+
+  # === Integration Tests ===
+  test-integration:
+    build:
+      context: .
+      target: test-integration
+
+  # === Testing Strategies (Mock/Stub/Spy) ===
+  test-strategies:
+    build:
+      context: .
+      target: test-strategies
+
+  # === Performance Tests ===
+  test-performance:
+    build:
+      context: .
+      target: test-performance
+
+  # === Exercises ===
+  test-exercises:
+    build:
+      context: .
+      target: test-exercises
+
+  # === TDD ===
+  test-tdd:
+    build:
+      context: .
+      target: test-tdd
+
+  # === All Vitest Tests ===
+  test-all:
+    build:
+      context: .
+      target: test-all
+
+  # === E2E Tests (Playwright + Chromium) ===
+  test-e2e:
+    build:
+      context: .
+      target: test-e2e
